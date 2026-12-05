@@ -1,27 +1,35 @@
-from .utils import json_data_formatter, field_to_index
+from __future__ import annotations
+
+from typing import Any, Sequence
+
+from .schemas import get_empty_csv_columns
+from .utils import APIRequest, ExportFormat, ImportFormat, build_payload, export_response_type
 
 
-def get_user_roles(data):
-    new_data = {
-        'content': 'userRole',
-        'format': 'json'
-    }
-    return (new_data)
+def get_user_roles(format: ExportFormat = "json") -> APIRequest:
+    return APIRequest(
+        payload=build_payload({"content": "userRole", "format": format}),
+        response_type=export_response_type(format),
+        empty_columns=get_empty_csv_columns("get_user_roles"),
+    )
 
 
-@json_data_formatter
-def import_user_roles(data):
-    new_data = {
-        'content': 'userRole',
-    }
-    return (new_data)
+def import_user_roles(data: Any, format: ImportFormat = "json") -> APIRequest:
+    return APIRequest(
+        payload=build_payload(
+            {"content": "userRole"},
+            data=data,
+            default_data_format=format,
+        ),
+        response_type="count",
+    )
 
 
-@field_to_index('roles', True)
-def delete_user_roles(data):
-    new_data = {
-        'content': 'userRole',
-        'action': 'delete',
-        'format': 'json'
-    }
-    return (new_data)
+def delete_user_roles(roles: Sequence[str | int]) -> APIRequest:
+    return APIRequest(
+        payload=build_payload(
+            {"content": "userRole", "action": "delete", "format": "json"},
+            required_indexed={"roles": roles},
+        ),
+        response_type="count",
+    )

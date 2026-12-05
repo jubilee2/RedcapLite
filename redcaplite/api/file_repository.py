@@ -1,52 +1,66 @@
-from .utils import optional_field, require_field
+from __future__ import annotations
+
+from typing import Optional
+
+from .schemas import get_empty_csv_columns
+from .utils import APIRequest, ExportFormat, build_payload, export_response_type
 
 
-@require_field('name')
-@optional_field('folder_id')
-@optional_field('dag_id')
-@optional_field('role_id')
-def create_folder_file_repository(data):
-    new_data = {
-        'content': 'fileRepository',
-        'action': 'createFolder',
-        'format': 'json'
-    }
-    return (new_data)
+def create_folder_file_repository(
+    name: str,
+    folder_id: Optional[int | str] = None,
+    dag_id: Optional[int | str] = None,
+    role_id: Optional[int | str] = None,
+) -> APIRequest:
+    return APIRequest(
+        payload=build_payload(
+            {"content": "fileRepository", "action": "createFolder", "format": "json"},
+            required={"name": name},
+            optional={"folder_id": folder_id, "dag_id": dag_id, "role_id": role_id},
+        ),
+        response_type="json",
+    )
 
 
-@optional_field('folder_id')
-def list_file_repository(data):
-    new_data = {
-        'content': 'fileRepository',
-        'action': 'list',
-        'format': 'json'
-    }
-    return (new_data)
+def list_file_repository(
+    folder_id: Optional[int | str] = None,
+    format: ExportFormat = "json",
+) -> APIRequest:
+    return APIRequest(
+        payload=build_payload(
+            {"content": "fileRepository", "action": "list", "format": format},
+            optional={"folder_id": folder_id},
+        ),
+        response_type=export_response_type(format),
+        empty_columns=get_empty_csv_columns("list_file_repository"),
+    )
 
 
-@require_field('doc_id')
-def export_file_repository(data):
-    new_data = {
-        'content': 'fileRepository',
-        'action': 'export',
-    }
-    return (new_data)
+def export_file_repository(doc_id: int | str) -> APIRequest:
+    return APIRequest(
+        payload=build_payload(
+            {"content": "fileRepository", "action": "export"},
+            required={"doc_id": doc_id},
+        ),
+        response_type="bytes",
+    )
 
 
-@optional_field('folder_id')
-def import_file_repository(data):
-    new_data = {
-        'content': 'fileRepository',
-        'action': 'import'
-    }
-    return (new_data)
+def import_file_repository(folder_id: Optional[int | str] = None) -> APIRequest:
+    return APIRequest(
+        payload=build_payload(
+            {"content": "fileRepository", "action": "import"},
+            optional={"folder_id": folder_id},
+        ),
+        response_type="empty",
+    )
 
 
-@require_field('doc_id')
-def delete_file_repository(data):
-    new_data = {
-        'content': 'fileRepository',
-        'action': 'delete',
-        'format': 'json'
-    }
-    return (new_data)
+def delete_file_repository(doc_id: int | str) -> APIRequest:
+    return APIRequest(
+        payload=build_payload(
+            {"content": "fileRepository", "action": "delete"},
+            required={"doc_id": doc_id},
+        ),
+        response_type="empty",
+    )

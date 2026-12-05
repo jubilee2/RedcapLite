@@ -1,38 +1,53 @@
-from .utils import optional_field, require_field
+from __future__ import annotations
+
+from typing import Optional
+
+from .utils import APIRequest, build_payload
 
 
-@require_field('record')
-@require_field('field')
-@optional_field('event')
-@optional_field('repeat_instance')
-def get_file(data):
-    new_data = {
-        'content': 'file',
-        'action': 'export',
-    }
-    return (new_data)
+def get_file(
+    record: str | int,
+    field: str,
+    event: Optional[str] = None,
+    repeat_instance: Optional[int] = None,
+) -> APIRequest:
+    return APIRequest(
+        payload=build_payload(
+            {"content": "file", "action": "export"},
+            required={"record": record, "field": field},
+            optional={"event": event, "repeat_instance": repeat_instance},
+        ),
+        response_type="bytes",
+    )
 
 
-@require_field('record')
-@require_field('field')
-@optional_field('event')
-@optional_field('repeat_instance')
-def import_file(data):
-    new_data = {
-        'content': 'file',
-        'action': 'import',
-    }
-    return (new_data)
+def import_file(
+    record: str | int,
+    field: str,
+    event: Optional[str] = None,
+    repeat_instance: Optional[int] = None,
+) -> APIRequest:
+    return APIRequest(
+        payload=build_payload(
+            {"content": "file", "action": "import"},
+            required={"record": record, "field": field},
+            optional={"event": event, "repeat_instance": repeat_instance},
+        ),
+        response_type="empty",
+    )
 
 
-@require_field('record')
-@require_field('field')
-@optional_field('event')
-@optional_field('repeat_instance')
-def delete_file(data):
-    new_data = {
-        'content': 'file',
-        'action': 'delete',
-        'format': 'json'
-    }
-    return (new_data)
+def delete_file(
+    record: str | int,
+    field: str,
+    event: Optional[str] = None,
+    repeat_instance: Optional[int] = None,
+) -> APIRequest:
+    return APIRequest(
+        payload=build_payload(
+            {"content": "file", "action": "delete"},
+            required={"record": record, "field": field},
+            optional={"event": event, "repeat_instance": repeat_instance},
+        ),
+        response_type="empty",
+    )

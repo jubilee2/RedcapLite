@@ -1,41 +1,69 @@
-from .utils import json_data_formatter, field_to_index, optional_field
+from __future__ import annotations
+
+from typing import Any, Optional, Sequence
+
+from .utils import APIRequest, ExportFormat, ImportFormat, build_payload, export_response_type
 
 
-@json_data_formatter
-def create_project(data):
-    new_data = {
-        'content': 'project',
-    }
-    return (new_data)
+def create_project(
+    data: Any,
+    odm: Optional[str] = None,
+    format: ImportFormat = "json",
+) -> APIRequest:
+    return APIRequest(
+        payload=build_payload(
+            {"content": "project"},
+            optional={"odm": odm},
+            data=data,
+            default_data_format=format,
+        ),
+        response_type="text",
+    )
 
 
-@json_data_formatter
-def import_project_settings(data):
-    new_data = {
-        'content': 'project_settings',
-    }
-    return (new_data)
+def import_project_settings(
+    data: Any,
+    format: ImportFormat = "json",
+) -> APIRequest:
+    return APIRequest(
+        payload=build_payload(
+            {"content": "project_settings"},
+            data=data,
+            default_data_format=format,
+        ),
+        response_type="count",
+    )
 
 
-def get_project(data):
-    new_data = {
-        'content': 'project',
-        'format': 'json'
-    }
-    return (new_data)
+def get_project(format: ExportFormat = "json") -> APIRequest:
+    return APIRequest(
+        payload=build_payload({"content": "project", "format": format}),
+        response_type=export_response_type(format),
+    )
 
 
-@optional_field('returnMetadataOnly')
-@field_to_index('records')
-@field_to_index('fields')
-@field_to_index('events')
-@optional_field('exportSurveyFields')
-@optional_field('exportDataAccessGroups')
-@optional_field('filterLogic')
-@optional_field('exportFiles')
-def get_project_xml(data):
-    new_data = {
-        'content': 'project_xml',
-        'format': 'xml',
-    }
-    return (new_data)
+def get_project_xml(
+    returnMetadataOnly: bool = False,
+    records: Optional[Sequence[str | int]] = None,
+    fields: Optional[Sequence[str]] = None,
+    events: Optional[Sequence[str]] = None,
+    exportSurveyFields: bool = False,
+    exportDataAccessGroups: bool = False,
+    filterLogic: Optional[str] = None,
+    exportFiles: bool = False,
+) -> APIRequest:
+    return APIRequest(
+        payload=build_payload(
+            {
+                "content": "project_xml",
+                "format": "xml",
+                "returnMetadataOnly": returnMetadataOnly,
+                "exportSurveyFields": exportSurveyFields,
+                "exportDataAccessGroups": exportDataAccessGroups,
+                "exportFiles": exportFiles,
+            },
+            optional={"filterLogic": filterLogic},
+            indexed={"records": records, "fields": fields, "events": events},
+        ),
+        response_type="text",
+    )

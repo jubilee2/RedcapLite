@@ -1,27 +1,32 @@
-import json
-import pandas as pd
-from .utils import field_to_index, optional_field
+from __future__ import annotations
+
+from typing import Any, Optional, Sequence
+
+from .schemas import get_empty_csv_columns
+from .utils import APIRequest, ExportFormat, ImportFormat, build_payload, export_response_type
 
 
-@optional_field('format', 'csv')
-@field_to_index('fields')
-@field_to_index('forms')
-def get_metadata(data):
-    new_data = {
-        'content': 'metadata',
-    }
-    return (new_data)
+def get_metadata(
+    fields: Optional[Sequence[str]] = None,
+    forms: Optional[Sequence[str]] = None,
+    format: ExportFormat = "csv",
+) -> APIRequest:
+    return APIRequest(
+        payload=build_payload(
+            {"content": "metadata", "format": format},
+            indexed={"fields": fields, "forms": forms},
+        ),
+        response_type=export_response_type(format),
+        empty_columns=get_empty_csv_columns("get_metadata"),
+    )
 
 
-def import_metadata(data):
-    new_data = {
-        'content': 'metadata',
-        'format': data['format'],
-    }
-    if data['format'] == 'csv' and isinstance(data['data'], pd.DataFrame):
-        new_data['data'] = data['data'].to_csv(index=False)
-    elif data['format'] == 'json':
-        new_data['data'] = json.dumps(data['data'])
-    else:
-        new_data['data'] = data['data']
-    return (new_data)
+def import_metadata(data: Any, format: ImportFormat = "csv") -> APIRequest:
+    return APIRequest(
+        payload=build_payload(
+            {"content": "metadata"},
+            data=data,
+            default_data_format=format,
+        ),
+        response_type="count",
+    )

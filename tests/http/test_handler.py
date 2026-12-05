@@ -1,236 +1,199 @@
-import pytest
-from unittest.mock import Mock, patch, mock_open
-from redcaplite.http.error import APIException
-from redcaplite.http import response_error_handler, csv_handler, json_handler, file_download_handler, file_upload_handler
-import os
+from pathlib import Path
+from unittest.mock import Mock
 import pandas as pd
-import tempfile
+import pytest
+
+from redcaplite.http import (
+    APIException,
+    check_response,
+    extract_download_filename,
+    extract_error_detail,
+    parse_response,
+    write_output_file,
+)
 
 
-def test_response_error_handler_200():
-    """Test 200 OK response"""
-    mock_func = Mock(return_value=Mock(status_code=200))
-    decorated_func = response_error_handler(mock_func)
-    response = decorated_func(None, {})
-    assert response.status_code == 200
+def _make_response(
+    status_code: int = 200,
+    text: str = "",
+    content: bytes = b"",
+    json_data=None,
+    json_exc: Exception | None = None,
+    headers: dict | None = None,
+):
+    resp = Mock()
+    resp.status_code = status_code
+    resp.text = text
+    resp.content = content if content else text.encode("utf-8")
+    resp.headers = headers or {}
+    if json_exc is not None:
+        resp.json.side_effect = json_exc
+    else:
+        resp.json.return_value = json_data
+    return resp
 
 
-def test_response_error_handler_400():
-    """Test 400 Bad Request response"""
-    mock_func = Mock(return_value=Mock(
-        status_code=400, json=lambda: {'error': 'Test error message'}))
-    decorated_func = response_error_handler(mock_func)
+def test_check_response_200():
+    resp = _make_response(200, text="ok")
+    assert check_response(resp) is resp
+
+
+@pytest.mark.parametrize(
+    "status_code,expected_message",
+    [
+        (401, "Unauthorized: API token was missing or incorrect."),
+        (403, "Forbidden: You do not have permissions to use the API."),
+        (404, "Not Found: The URI requested is invalid or the resource does not exist."),
+        (406, "Not Acceptable: The data being imported was formatted incorrectly."),
+        (500, "Internal Server Error: The server encountered an error processing your request."),
+        (501, "Not Implemented: The requested method is not implemented."),
+    ],
+)
+def test_check_response_known_errors(status_code, expected_message):
+    resp = _make_response(status_code, json_exc=ValueError("not json"))
     with pytest.raises(APIException) as exc_info:
-        decorated_func(None, {})
-    assert str(exc_info.value) == "Bad Request: Test error message"
+        check_response(resp)
+    assert str(exc_info.value) == expected_message
+    assert exc_info.value.status_code == status_code
+    assert exc_info.value.response is resp
 
 
-def test_response_error_handler_401():
-    """Test 401 Unauthorized response"""
-    mock_func = Mock(return_value=Mock(status_code=401))
-    decorated_func = response_error_handler(mock_func)
+def test_check_response_400_json_xml_plaintext_and_html():
+    # JSON error (returnFormat='json' supported)
+    resp_json = _make_response(400, json_data={"error": "Invalid field name"})
+    with pytest.raises(APIException, match="Bad Request: Invalid field name"):
+        check_response(resp_json)
+
+    # XML error (endpoint ignored returnFormat='json')
+    resp_xml = _make_response(
+        400,
+        text="<hash><error>XML error detail</error></hash>",
+        json_exc=ValueError("not json"),
+    )
+    with pytest.raises(APIException, match="Bad Request: XML error detail"):
+        check_response(resp_xml)
+
+    # Plain-text error
+    resp_txt = _make_response(
+        400,
+        text="ERROR: Invalid token format",
+        json_exc=ValueError("not json"),
+    )
+    with pytest.raises(APIException, match="Bad Request: ERROR: Invalid token format"):
+        check_response(resp_txt)
+
+    # Reverse-proxy HTML 400 page does not crash with JSONDecodeError
+    resp_html = _make_response(
+        400,
+        text="<html><body>400 Bad Request</body></html>",
+        json_exc=ValueError("not json"),
+    )
+    with pytest.raises(APIException, match="Bad Request: No message provided"):
+        check_response(resp_html)
+    assert extract_error_detail(resp_html) is None
+
+
+def test_check_response_unexpected_status_raises_api_exception():
+    resp = _make_response(503, text="Service Temporarily Unavailable", json_exc=ValueError())
     with pytest.raises(APIException) as exc_info:
-        decorated_func(None, {})
-    assert str(
-        exc_info.value) == "Unauthorized: API token was missing or incorrect."
+        check_response(resp)
+    assert exc_info.value.status_code == 503
+    assert "HTTP 503: Service Temporarily Unavailable" in str(exc_info.value)
 
 
-def test_response_error_handler_403():
-    """Test 403 Forbidden response"""
-    mock_func = Mock(return_value=Mock(status_code=403))
-    decorated_func = response_error_handler(mock_func)
-    with pytest.raises(APIException) as exc_info:
-        decorated_func(None, {})
-    assert str(
-        exc_info.value) == "Forbidden: You do not have permissions to use the API."
+def test_extract_download_filename_handles_equals_and_path_traversal():
+    assert (
+        extract_download_filename(
+            {"content-type": 'application/pdf; name="report_a=1.pdf"'}
+        )
+        == "report_a=1.pdf"
+    )
+    assert (
+        extract_download_filename(
+            {"Content-Type": 'application/octet-stream; name="../../etc/passwd"'}
+        )
+        == "passwd"
+    )
+    assert (
+        extract_download_filename(
+            {"Content-Disposition": 'attachment; filename="visit_summary.csv"'}
+        )
+        == "visit_summary.csv"
+    )
+    assert extract_download_filename({"content-type": 'application/pdf; name=".."'}) == "download.raw"
+    assert extract_download_filename({"content-type": "application/octet-stream"}) == "download.raw"
+    assert extract_download_filename({}) == "download.raw"
 
 
-def test_response_error_handler_404():
-    """Test 404 Not Found response"""
-    mock_func = Mock(return_value=Mock(status_code=404))
-    decorated_func = response_error_handler(mock_func)
-    with pytest.raises(APIException) as exc_info:
-        decorated_func(None, {})
-    assert str(
-        exc_info.value) == "Not Found: The URI requested is invalid or the resource does not exist."
+def test_write_output_file_text_and_binary(tmp_path: Path):
+    text_resp = _make_response(200, text="record_id,age\n1,30\n")
+    csv_out = tmp_path / "nested" / "records.csv"
+    saved = write_output_file(text_resp, csv_out, binary=False)
+    assert saved == csv_out
+    assert csv_out.read_text(encoding="utf-8") == "record_id,age\n1,30\n"
+
+    bin_resp = _make_response(
+        200,
+        content=b"%PDF-1.4 binary",
+        headers={"content-type": 'application/pdf; name="consent=v1.pdf"'},
+    )
+    # Directory path (trailing slash, non-existent yet) uses header filename
+    dir_out = tmp_path / "downloads/"
+    saved_in_dir = write_output_file(bin_resp, str(dir_out) + "/", binary=True)
+    assert saved_in_dir == tmp_path / "downloads" / "consent=v1.pdf"
+    assert saved_in_dir.read_bytes() == b"%PDF-1.4 binary"
+
+    # Explicit file path writes directly to specified filename
+    explicit_out = tmp_path / "custom" / "my_form.pdf"
+    saved_explicit = write_output_file(bin_resp, explicit_out, binary=True)
+    assert saved_explicit == explicit_out
+    assert explicit_out.read_bytes() == b"%PDF-1.4 binary"
 
 
-def test_response_error_handler_406():
-    """Test 406 Not Acceptable response"""
-    mock_func = Mock(return_value=Mock(status_code=406))
-    decorated_func = response_error_handler(mock_func)
-    with pytest.raises(APIException) as exc_info:
-        decorated_func(None, {})
-    assert str(
-        exc_info.value) == "Not Acceptable: The data being imported was formatted incorrectly."
+def test_parse_response_csv_variants():
+    # Empty response without schema
+    empty_resp = _make_response(200, text="\n")
+    df_empty = parse_response(empty_resp, "csv")
+    pd.testing.assert_frame_equal(df_empty, pd.DataFrame())
 
+    # Empty response with fixed schema
+    df_schema = parse_response(empty_resp, "csv", empty_columns=("arm_num", "name"))
+    pd.testing.assert_frame_equal(df_schema, pd.DataFrame(columns=["arm_num", "name"]))
 
-def test_response_error_handler_500():
-    """Test 500 Internal Server Error response"""
-    mock_func = Mock(return_value=Mock(status_code=500))
-    decorated_func = response_error_handler(mock_func)
-    with pytest.raises(APIException) as exc_info:
-        decorated_func(None, {})
-    assert str(
-        exc_info.value) == "Internal Server Error: The server encountered an error processing your request."
+    # Single-column, zero-row CSV header ("record_id\n") returns DataFrame, NOT str!
+    header_only_resp = _make_response(200, text="record_id\n")
+    df_header_only = parse_response(header_only_resp, "csv")
+    assert isinstance(df_header_only, pd.DataFrame)
+    assert list(df_header_only.columns) == ["record_id"]
+    assert len(df_header_only) == 0
 
-
-def test_response_error_handler_501():
-    """Test 501 Not Implemented response"""
-    mock_func = Mock(return_value=Mock(status_code=501))
-    decorated_func = response_error_handler(mock_func)
-    with pytest.raises(APIException) as exc_info:
-        decorated_func(None, {})
-    assert str(
-        exc_info.value) == "Not Implemented: The requested method is not implemented."
-
-
-def test_response_error_handler_unknown_status_code():
-    """Test unknown status code response"""
-    mock_func = Mock(return_value=Mock(status_code=999))
-    decorated_func = response_error_handler(mock_func)
-    with pytest.raises(Exception) as exc_info:
-        decorated_func(None, {})
-    assert str(exc_info.value) == "Unknown issue."
-
-
-def test_csv_handler():
-    """Test csv_handler decorator"""
-    mock_func = Mock(return_value=Mock(text='csv data'))
-    decorated_func = csv_handler(mock_func)
-    response = decorated_func(None, {})
-    assert response == 'csv data'
-    assert mock_func.call_args[0][1]['format'] == 'csv'
-
-
-def test_csv_handler_return_ids():
-    """Test csv_handler decorator"""
-    mock_func = Mock(return_value=Mock(json=lambda: [5, 6, 7]))
-    decorated_func = csv_handler(mock_func)
-    response = decorated_func(None, {'returnContent': 'ids'})
-    assert response == [5, 6, 7]
-    assert mock_func.call_args[0][1] == {
-        'format': 'csv', 'returnContent': 'ids'}
-
-
-def test_csv_handler_return_empty():
-    """Test csv_handler decorator"""
-    mock_func = Mock(return_value=Mock(text='\n'))
-    decorated_func = csv_handler(mock_func)
-    response = decorated_func(None, {})
-    assert isinstance(response, pd.DataFrame)
+    # Custom pd_read_csv_kwargs (preserving leading zeros)
+    data_resp = _make_response(200, text="record_id,zip\n001,02115\n")
+    df_str = parse_response(data_resp, "csv", pd_read_csv_kwargs={"dtype": str})
     pd.testing.assert_frame_equal(
-        response, pd.DataFrame())
+        df_str,
+        pd.DataFrame({"record_id": ["001"], "zip": ["02115"]}),
+    )
 
 
-def test_csv_handler_csv_reader():
-    """Test csv_handler decorator"""
-    mock_func = Mock(return_value=Mock(text='csv data,date\n04,005'))
-    decorated_func = csv_handler(mock_func)
-    response = decorated_func(None, {})
-    assert isinstance(response, pd.DataFrame)
-    assert mock_func.call_args[0][1]['format'] == 'csv'
-    pd.testing.assert_frame_equal(
-        response, pd.DataFrame({'csv data': [4], 'date': [5]}))
+def test_parse_response_count_ids_empty_text_bytes():
+    assert parse_response(_make_response(200, text="5"), "count") == 5
+    assert parse_response(_make_response(200, text='{"count": 12}'), "count") == 12
+    assert parse_response(_make_response(200, text=""), "count") == 0
 
+    # JSON array ids & auto_ids
+    assert parse_response(_make_response(200, text='["101", "102"]'), "ids") == ["101", "102"]
+    assert parse_response(_make_response(200, text='["1,old1", "2,old2"]'), "ids") == [
+        "1,old1",
+        "2,old2",
+    ]
+    # CSV ids & auto_ids (when REDCap responds in CSV format)
+    assert parse_response(_make_response(200, text="id\n101\n102\n"), "ids") == ["101", "102"]
+    assert parse_response(_make_response(200, text="id\n1,old1\n2,old2\n"), "ids") == [
+        "1,old1",
+        "2,old2",
+    ]
 
-def test_csv_handler_with_pd_read_csv_kwargs():
-    mock_func = Mock(return_value=Mock(text='csv data,date\n04,005'))
-    decorated_func = csv_handler(mock_func)
-    response = decorated_func(None, {}, pd_read_csv_kwargs={"dtype": str})
-    assert isinstance(response, pd.DataFrame)
-    assert mock_func.call_args[0][1] == {"format": "csv"}
-    pd.testing.assert_frame_equal(response, pd.DataFrame(
-        {'csv data': ['04'], 'date': ['005']}))
-
-
-def test_json_handler():
-    """Test json_handler decorator"""
-    mock_func = Mock(return_value=Mock(json=lambda: {'key': 'value'}))
-    decorated_func = json_handler(mock_func)
-    response = decorated_func(None, {})
-    assert response == {'key': 'value'}
-    assert mock_func.call_args[0][1]['format'] == 'json'
-
-
-def test_file_download_handler():
-    """Test file_download_handler decorator"""
-    mock_func = Mock(return_value=Mock(
-        headers={"content-type": 'application/octet-stream; name="test.txt"'}))
-    mock_func.return_value.content = b'test content99'
-    decorated_func = file_download_handler(mock_func)
-    with tempfile.TemporaryDirectory() as tmpdir:
-        response = decorated_func(None, {}, file_dictionary=tmpdir)
-        assert response == mock_func.return_value
-        with open(os.path.join(tmpdir, 'test.txt'), 'rb') as f:
-            assert f.read() == b'test content99'
-
-
-def test_file_download_handler_no_content_type():
-    """Test file_download_handler decorator with no content-type header"""
-    mock_func = Mock(return_value=Mock(headers={}))
-    mock_func.return_value.content = b'test content8'
-    decorated_func = file_download_handler(mock_func)
-    with tempfile.TemporaryDirectory() as tmpdir:
-        response = decorated_func(None, {}, file_dictionary=tmpdir)
-        assert response == mock_func.return_value
-        with open(os.path.join(tmpdir, 'download.raw'), 'rb') as f:
-            assert f.read() == b'test content8'
-
-
-def test_file_download_handler_no_name_in_content_type():
-    """Test file_download_handler decorator with no name in content-type header"""
-    mock_func = Mock(return_value=Mock(
-        headers={"content-type": 'application/octet-stream'}))
-    mock_func.return_value.content = b'test content7'
-    decorated_func = file_download_handler(mock_func)
-    with tempfile.TemporaryDirectory() as tmpdir:
-        response = decorated_func(None, {}, file_dictionary=tmpdir)
-        assert response == mock_func.return_value
-        with open(os.path.join(tmpdir, 'download.raw'), 'rb') as f:
-            assert f.read() == b'test content7'
-
-
-def test_file_download_handler_file_dictionary_not_provided():
-    """Test file_download_handler decorator with no file dictionary provided"""
-    mock_func = Mock(return_value=Mock(
-        headers={"content-type": 'application/octet-stream; name="test.txt"'}))
-    mock_func.return_value.content = b'test content6'
-    decorated_func = file_download_handler(mock_func)
-    response = decorated_func(None, {})
-    assert response == mock_func.return_value
-    with open('./test.txt', 'rb') as f:
-        assert f.read() == b'test content6'
-    os.remove('./test.txt')
-
-
-def test_file_download_handler_os_error():
-    """Test file_download_handler decorator with os error"""
-    mock_func = Mock(return_value=Mock(
-        headers={"content-type": 'application/octet-stream; name="test.txt"'}))
-    mock_func.return_value.content = b'test content'
-    decorated_func = file_download_handler(mock_func)
-    with patch('os.path.join', side_effect=OSError()):
-        with pytest.raises(OSError):
-            decorated_func(None, {}, file_dictionary='/tmp')
-
-
-def test_file_upload_handler():
-    """Test file_upload_handler decorator"""
-    mock_func = Mock(return_value=Mock())
-    decorated_func = file_upload_handler(mock_func)
-    fake_open = mock_open()
-    with patch('builtins.open', new=fake_open):
-        response = decorated_func(None, 'test.txt', {})
-        assert response == mock_func.return_value
-        mock_func.assert_called_once_with(
-            None, {}, files={'file': fake_open.return_value})
-
-
-def test_file_upload_handler_file_not_found():
-    """Test file_upload_handler decorator with file not found"""
-    mock_func = Mock(return_value=Mock())
-    decorated_func = file_upload_handler(mock_func)
-    with patch('builtins.open', side_effect=FileNotFoundError()):
-        with pytest.raises(FileNotFoundError):
-            decorated_func(None, 'test.txt', {})
+    assert parse_response(_make_response(200, text=""), "empty") is None
+    assert parse_response(_make_response(200, text="9A81268476645C4E"), "text") == "9A81268476645C4E"
+    assert parse_response(_make_response(200, content=b"\x00\x01\x02"), "bytes") == b"\x00\x01\x02"

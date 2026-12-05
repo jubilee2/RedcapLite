@@ -1,1 +1,4 @@
-from .redcap import RedcapClient  # noqa: F401
+from .http.error import APIException
+from .redcap import RedcapClient
+
+__all__ = ["RedcapClient", "APIException"]

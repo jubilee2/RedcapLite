@@ -1,37 +1,45 @@
-from .utils import json_data_formatter, field_to_index, require_field
+from __future__ import annotations
+
+from typing import Any, Sequence
+
+from .schemas import get_empty_csv_columns
+from .utils import APIRequest, ExportFormat, ImportFormat, build_payload, export_response_type
 
 
-def get_dags(data):
-    new_data = {
-        'content': 'dag',
-        'format': 'json'
-    }
-    return (new_data)
+def get_dags(format: ExportFormat = "json") -> APIRequest:
+    return APIRequest(
+        payload=build_payload({"content": "dag", "format": format}),
+        response_type=export_response_type(format),
+        empty_columns=get_empty_csv_columns("get_dags"),
+    )
 
 
-@json_data_formatter
-def import_dags(data):
-    new_data = {
-        'content': 'dag',
-        'action': 'import',
-    }
-    return (new_data)
+def import_dags(data: Any, format: ImportFormat = "json") -> APIRequest:
+    return APIRequest(
+        payload=build_payload(
+            {"content": "dag", "action": "import"},
+            data=data,
+            default_data_format=format,
+        ),
+        response_type="count",
+    )
 
 
-@field_to_index('dags', True)
-def delete_dags(data):
-    new_data = {
-        'content': 'dag',
-        'action': 'delete',
-        'format': 'json'
-    }
-    return (new_data)
+def delete_dags(dags: Sequence[str]) -> APIRequest:
+    return APIRequest(
+        payload=build_payload(
+            {"content": "dag", "action": "delete", "format": "json"},
+            required_indexed={"dags": dags},
+        ),
+        response_type="count",
+    )
 
 
-@require_field('dag')
-def switch_dag(data):
-    new_data = {
-        'content': 'dag',
-        'action': 'switch',
-    }
-    return (new_data)
+def switch_dag(dag: str) -> APIRequest:
+    return APIRequest(
+        payload=build_payload(
+            {"content": "dag", "action": "switch"},
+            required={"dag": dag},
+        ),
+        response_type="empty",
+    )

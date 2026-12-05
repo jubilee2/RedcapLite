@@ -1,30 +1,49 @@
-from .utils import json_data_formatter, field_to_index, optional_field
+from __future__ import annotations
+
+from typing import Any, Literal, Optional, Sequence
+
+from .schemas import get_empty_csv_columns
+from .utils import APIRequest, ExportFormat, ImportFormat, build_payload, export_response_type
 
 
-@field_to_index('arms')
-def get_arms(data):
-    new_data = {
-        'content': 'arm',
-        'format': 'json'
-    }
-    return (new_data)
+def get_arms(
+    arms: Optional[Sequence[UnionIntOrStr]] = None,
+    format: ExportFormat = "json",
+) -> APIRequest:
+    return APIRequest(
+        payload=build_payload(
+            {"content": "arm", "format": format},
+            indexed={"arms": arms},
+        ),
+        response_type=export_response_type(format),
+        empty_columns=get_empty_csv_columns("get_arms"),
+    )
 
 
-@json_data_formatter
-@optional_field('override')
-def import_arms(data):
-    new_data = {
-        'content': 'arm',
-        'action': 'import',
-    }
-    return (new_data)
+def import_arms(
+    data: Any,
+    override: Optional[Literal[0, 1]] = None,
+    format: ImportFormat = "json",
+) -> APIRequest:
+    return APIRequest(
+        payload=build_payload(
+            {"content": "arm", "action": "import"},
+            optional={"override": override},
+            data=data,
+            default_data_format=format,
+        ),
+        response_type="count",
+    )
 
 
-@field_to_index('arms', True)
-def delete_arms(data):
-    new_data = {
-        'content': 'arm',
-        'action': 'delete',
-        'format': 'json'
-    }
-    return (new_data)
+def delete_arms(arms: Sequence[UnionIntOrStr]) -> APIRequest:
+    return APIRequest(
+        payload=build_payload(
+            {"content": "arm", "action": "delete", "format": "json"},
+            required_indexed={"arms": arms},
+        ),
+        response_type="count",
+    )
+
+
+UnionIntOrStr = int | str
