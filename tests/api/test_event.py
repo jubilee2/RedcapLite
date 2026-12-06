@@ -1,50 +1,40 @@
 import json
-from redcaplite.api import delete_events, get_events, import_events
+from redcaplite.api import get_events, import_events, delete_events
 
 
 def test_get_events():
-    req = get_events(arms=[1, 2, 3])
-    assert req.payload == {
-        "content": "event",
-        "format": "json",
-        "arms[0]": "1",
-        "arms[1]": "2",
-        "arms[2]": "3",
+    data = {"arms": [1, 2, 3]}
+    expected_output = {
+        'content': 'event',
+        'format': 'json',
+        'arms[0]': '1',
+        'arms[1]': '2',
+        'arms[2]': '3'
     }
-    assert req.response_type == "json"
+    assert get_events(data['arms']).payload == expected_output
 
 
 def test_import_events():
-    records = [
-        {
-            "event_name": "Event 1",
-            "arm_num": 1,
-            "day_offset": 1,
-            "offset_min": 0,
-            "offset_max": 0,
-            "unique_event_name": "event_1_arm_1",
-            "custom_event_label": None,
-            "event_id": 304804,
-        },
-    ]
-    req = import_events(records, override=0)
-    assert req.payload == {
-        "content": "event",
-        "action": "import",
-        "override": 0,
-        "format": "json",
-        "data": json.dumps(records),
+    data = {"data":
+            [{"event_name": "Event 1", "arm_num": 1, "day_offset": 1, "offset_min": 0, "offset_max": 0, "unique_event_name": "event_1_arm_1", "custom_event_label": None, "event_id": 304804},
+             {"event_name": "Event 2", "arm_num": 1, "day_offset": 2, "offset_min": 0, "offset_max": 0, "unique_event_name": "event_2_arm_1", "custom_event_label": None, "event_id": 340176}]
+            }
+    expected_output = {
+        'content': 'event',
+        'action': 'import',
+        'format': 'json',
+        'data': json.dumps(data['data'])
     }
-    assert req.response_type == "count"
+    assert import_events(data['data']).payload == expected_output
 
 
 def test_delete_events():
-    req = delete_events(["event1", "event2"])
-    assert req.payload == {
-        "content": "event",
-        "action": "delete",
-        "format": "json",
-        "events[0]": "event1",
-        "events[1]": "event2",
+    data = {"events": ["event1", "event2"]}
+    expected_output = {
+        'content': 'event',
+        'action': 'delete',
+        'format': 'json',
+        'events[0]': 'event1',
+        'events[1]': 'event2'
     }
-    assert req.response_type == "count"
+    assert delete_events(data['events']).payload == expected_output

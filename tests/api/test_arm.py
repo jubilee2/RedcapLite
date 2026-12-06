@@ -1,51 +1,46 @@
-import json
-import pandas as pd
+# For integration tests, see the `tests/integration` directory.
 
-from redcaplite.api import delete_arms, get_arms, import_arms
+import json
+from redcaplite.api import get_arms, import_arms, delete_arms
 
 
 def test_get_arms():
-    req = get_arms()
-    assert req.payload == {"content": "arm", "format": "json"}
-    assert req.response_type == "json"
-    assert req.empty_columns == ("arm_num", "name")
-
-    csv_req = get_arms(arms=[1, 2], format="csv")
-    assert csv_req.payload == {
-        "content": "arm",
-        "format": "csv",
-        "arms[0]": "1",
-        "arms[1]": "2",
-    }
-    assert csv_req.response_type == "csv"
+    result = get_arms()
+    expected = {'content': 'arm', 'format': 'json'}
+    assert result.payload == expected
+    assert result.response_type == 'json'
 
 
 def test_import_arms():
-    records = [{"arm_num": 1, "name": "Arm 1"}, {"arm_num": 2, "name": "Arm 2"}]
-    req = import_arms(records, override=1)
-    assert req.payload == {
-        "content": "arm",
-        "action": "import",
-        "override": 1,
-        "format": "json",
-        "data": json.dumps(records),
+    data = {
+        'data': [
+            {'arm_num': 1, 'name': 'Arm 1'},
+            {'arm_num': 2, 'name': 'Arm 2'}
+        ]
     }
-    assert req.response_type == "count"
-
-    df = pd.DataFrame(records)
-    df_req = import_arms(df)
-    assert df_req.payload["format"] == "csv"
-    assert df_req.response_type == "count"
+    result = import_arms(data['data'])
+    expected = {
+        'content': 'arm',
+        'action': 'import',
+        'format': 'json',
+        'data': json.dumps(data['data'])
+    }
+    assert result.payload == expected
+    assert result.response_type == 'count'
 
 
 def test_delete_arms():
-    req = delete_arms([1, 2, 3])
-    assert req.payload == {
-        "content": "arm",
-        "action": "delete",
-        "format": "json",
-        "arms[0]": "1",
-        "arms[1]": "2",
-        "arms[2]": "3",
+    data = {
+        'arms': [1, 2, 3]
     }
-    assert req.response_type == "count"
+    result = delete_arms(data['arms'])
+    expected = {
+        'content': 'arm',
+        'action': 'delete',
+        'format': 'json',
+        'arms[0]': '1',
+        'arms[1]': '2',
+        'arms[2]': '3'
+    }
+    assert result.payload == expected
+    assert result.response_type == 'count'

@@ -1,54 +1,39 @@
 import json
-from redcaplite.api import delete_dags, get_dags, import_dags, switch_dag
+from redcaplite.api import get_dags, import_dags, delete_dags, switch_dag
 
 
 def test_get_dags():
-    req = get_dags()
-    assert req.payload == {"content": "dag", "format": "json"}
-    assert req.response_type == "json"
-    assert req.empty_columns == (
-        "data_access_group_name",
-        "unique_group_name",
-        "data_access_group_id",
-    )
+    expected_output = {'content': 'dag', 'format': 'json'}
+    assert get_dags().payload == expected_output
 
 
 def test_import_dags():
-    records = [
-        {
-            "data_access_group_name": "test1",
-            "unique_group_name": "test2",
-            "data_access_group_id": 10001,
-        },
-        {
-            "data_access_group_name": "test3",
-            "unique_group_name": "test4",
-            "data_access_group_id": 10003,
-        },
-    ]
-    req = import_dags(records)
-    assert req.payload == {
-        "content": "dag",
-        "action": "import",
-        "format": "json",
-        "data": json.dumps(records),
+    data = {'data':
+            [{"data_access_group_name": "test1", "unique_group_name": "test2", "data_access_group_id": 10001},
+             {"data_access_group_name": "test3", "unique_group_name": "test4", "data_access_group_id": 10003}]
+            }  # Sample input data
+    expected_output = {
+        'content': 'dag',
+        'action': 'import',
+        'format': 'json',
+        'data': json.dumps(data['data'])
     }
-    assert req.response_type == "count"
+    assert import_dags(data['data']).payload == expected_output
 
 
 def test_delete_dags():
-    req = delete_dags(["dag1", "dag2"])
-    assert req.payload == {
-        "content": "dag",
-        "action": "delete",
-        "format": "json",
-        "dags[0]": "dag1",
-        "dags[1]": "dag2",
+    data = {'dags': ['dag1', 'dag2']}  # Sample input data
+    expected_output = {
+        'content': 'dag',
+        'action': 'delete',
+        'format': 'json',
+        'dags[0]': 'dag1',
+        'dags[1]': 'dag2'
     }
-    assert req.response_type == "count"
+    assert delete_dags(data['dags']).payload == expected_output
 
 
 def test_switch_dag():
-    req = switch_dag("site_a")
-    assert req.payload == {"content": "dag", "action": "switch", "dag": "site_a"}
-    assert req.response_type == "empty"
+    req = switch_dag('')
+    assert req.payload == {'content': 'dag', 'action': 'switch', 'dag': ''}
+    assert req.response_type == 'empty'

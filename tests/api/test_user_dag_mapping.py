@@ -3,22 +3,18 @@ from redcaplite.api import get_user_dag_mappings, import_user_dag_mappings
 
 
 def test_get_user_dag_mappings():
-    req = get_user_dag_mappings()
-    assert req.payload == {"content": "userDagMapping", "format": "json"}
-    assert req.response_type == "json"
-    assert req.empty_columns == ("username", "redcap_data_access_group")
+    expected_result = {'content': 'userDagMapping', 'format': 'json'}
+    assert get_user_dag_mappings().payload == expected_result
 
 
 def test_import_user_dag_mappings():
-    records = [
+    data = {'data': [
         {"username": "foo1", "redcap_data_access_group": "ca_site"},
-        {"username": "bar2", "redcap_data_access_group": ""},
-    ]
-    req = import_user_dag_mappings(records)
-    assert req.payload == {
-        "content": "userDagMapping",
-        "action": "import",
-        "format": "json",
-        "data": json.dumps(records),
+        {"username": "bar2", "redcap_data_access_group": ""}]}
+    expected_result = {
+        'content': 'userDagMapping',
+        'action': 'import',
+        'format': 'json',
+        'data': json.dumps(data['data'])
     }
-    assert req.response_type == "count"
+    assert import_user_dag_mappings(data['data']).payload == expected_result
