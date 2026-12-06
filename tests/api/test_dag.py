@@ -3,8 +3,9 @@ from redcaplite.api import get_dags, import_dags, delete_dags, switch_dag
 
 
 def test_get_dags():
+    data = {}  # Sample input data, modify as needed
     expected_output = {'content': 'dag', 'format': 'json'}
-    assert get_dags().payload == expected_output
+    assert get_dags(**data).payload == expected_output
 
 
 def test_import_dags():

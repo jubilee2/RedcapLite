@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from redcaplite import api
-from .api.log import LogType
 from .api.record import RecordExportFormat, RecordImportFormat, RecordType, ReturnContent
 from .api.utils import ExportFormat, ImportFormat
 from .http import Client
@@ -37,10 +36,7 @@ class RedcapClient(Client):
     A client for interacting with the REDCap API.
     """
 
-    def __init__(
-        self, url: str, token: str, *, timeout: TimeoutType = 60.0,
-        verify: Union[bool, str] = True, session: Optional[requests.Session] = None,
-    ) -> None:
+    def __init__(self, url: str, token: str, *, timeout: TimeoutType = 60.0, verify: Union[bool, str] = True, session: Optional[requests.Session] = None) -> None:
         """
         Initialize the RedcapClient.
 
@@ -51,10 +47,7 @@ class RedcapClient(Client):
         super().__init__(url, token, timeout=timeout, verify=verify, session=session)
 
     # arms
-    def get_arms(
-        self, arms: Optional[Iterable[int | str]] = None, format: ExportFormat = "json",
-        pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None,
-    ) -> Union[List[Dict[str, Any]], pd.DataFrame]:
+    def get_arms(self, arms: Optional[Iterable[int | str]] = None, format: ExportFormat = "json", pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None) -> Union[List[Dict[str, Any]], pd.DataFrame]:
         """
         Get arm information from the project.
 
@@ -64,9 +57,7 @@ class RedcapClient(Client):
         Returns:
             The response from the API containing arm information.
         """
-        return self.post(
-            api.get_arms(arms=arms, format=format), pd_read_csv_kwargs=pd_read_csv_kwargs, output_file=output_file
-        )
+        return self.post(api.get_arms(arms=arms, format=format), pd_read_csv_kwargs=pd_read_csv_kwargs, output_file=output_file)
 
     def import_arms(
         self, data: RedcapDataType, override: Optional[Literal[0, 1]] = None, format: ImportFormat = "json"
@@ -96,10 +87,7 @@ class RedcapClient(Client):
         return self.post(api.delete_arms(arms=arms))
 
     # dags
-    def get_dags(
-        self, format: ExportFormat = "json",
-        pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None,
-    ) -> Union[List[Dict[str, Any]], pd.DataFrame]:
+    def get_dags(self, format: ExportFormat = "json", pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None) -> Union[List[Dict[str, Any]], pd.DataFrame]:
         """
         Get all Data Access Groups (DAGs) for the project.
 
@@ -145,19 +133,14 @@ class RedcapClient(Client):
         return self.post(api.switch_dag(dag=dag))
 
     # user_dag_mapping
-    def get_user_dag_mappings(
-        self, format: ExportFormat = "json",
-        pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None,
-    ) -> Union[List[Dict[str, Any]], pd.DataFrame]:
+    def get_user_dag_mappings(self, format: ExportFormat = "json", pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None) -> Union[List[Dict[str, Any]], pd.DataFrame]:
         """
         Get the user-DAG mappings for the project.
 
         Returns:
             The response from the API containing user-DAG mapping information.
         """
-        return self.post(
-            api.get_user_dag_mappings(format=format), pd_read_csv_kwargs=pd_read_csv_kwargs, output_file=output_file
-        )
+        return self.post(api.get_user_dag_mappings(format=format), pd_read_csv_kwargs=pd_read_csv_kwargs, output_file=output_file)
 
     def import_user_dag_mappings(self, data: RedcapDataType, format: ImportFormat = "json") -> int:
         """
@@ -172,10 +155,7 @@ class RedcapClient(Client):
         return self.post(api.import_user_dag_mappings(data=data, format=format))
 
     # events
-    def get_events(
-        self, arms: Optional[Iterable[int | str]] = None, format: ExportFormat = "json",
-        pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None,
-    ) -> Union[List[Dict[str, Any]], pd.DataFrame]:
+    def get_events(self, arms: Optional[Iterable[int | str]] = None, format: ExportFormat = "json", pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None) -> Union[List[Dict[str, Any]], pd.DataFrame]:
         """
         Get events for the specified arms.
 
@@ -185,13 +165,9 @@ class RedcapClient(Client):
         Returns:
             The response from the API containing event information.
         """
-        return self.post(
-            api.get_events(arms=arms, format=format), pd_read_csv_kwargs=pd_read_csv_kwargs, output_file=output_file
-        )
+        return self.post(api.get_events(arms=arms, format=format), pd_read_csv_kwargs=pd_read_csv_kwargs, output_file=output_file)
 
-    def import_events(
-        self, data: RedcapDataType, override: Optional[Literal[0, 1]] = None, format: ImportFormat = "json"
-    ) -> int:
+    def import_events(self, data: RedcapDataType, override: Optional[Literal[0, 1]] = None, format: ImportFormat = "json") -> int:
         """
         Import events into the project.
 
@@ -216,10 +192,7 @@ class RedcapClient(Client):
         return self.post(api.delete_events(events=events))
 
     # field_names
-    def get_field_names(
-        self, field: Optional[str] = None, format: ExportFormat = "json",
-        pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None,
-    ) -> Union[List[Dict[str, Any]], pd.DataFrame]:
+    def get_field_names(self, field: Optional[str] = None, format: ExportFormat = "json", pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None) -> Union[List[Dict[str, Any]], pd.DataFrame]:
         """
         Get a list of the project's field names.
 
@@ -229,9 +202,7 @@ class RedcapClient(Client):
         Returns:
             The response from the API containing field name information.
         """
-        return self.post(
-            api.get_field_names(field=field, format=format), pd_read_csv_kwargs=pd_read_csv_kwargs, output_file=output_file
-        )
+        return self.post(api.get_field_names(field=field, format=format), pd_read_csv_kwargs=pd_read_csv_kwargs, output_file=output_file)
 
     # file
     def get_file(
@@ -327,14 +298,9 @@ class RedcapClient(Client):
         Returns:
             The response from the API after creating the folder.
         """
-        return self.post(
-            api.create_folder_file_repository(name=name, folder_id=folder_id, dag_id=dag_id, role_id=role_id)
-        )
+        return self.post(api.create_folder_file_repository(name=name, folder_id=folder_id, dag_id=dag_id, role_id=role_id))
 
-    def list_file_repository(
-        self, folder_id: Optional[int | str] = None, format: ExportFormat = "json",
-        pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None,
-    ) -> Union[List[Dict[str, Any]], pd.DataFrame]:
+    def list_file_repository(self, folder_id: Optional[int | str] = None, format: ExportFormat = "json", pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None) -> Union[List[Dict[str, Any]], pd.DataFrame]:
         """
         List files and folders in the File Repository.
 
@@ -344,10 +310,7 @@ class RedcapClient(Client):
         Returns:
             The response from the API containing the file repository listing.
         """
-        return self.post(
-            api.list_file_repository(folder_id=folder_id, format=format),
-            pd_read_csv_kwargs=pd_read_csv_kwargs, output_file=output_file,
-        )
+        return self.post(api.list_file_repository(folder_id=folder_id, format=format), pd_read_csv_kwargs=pd_read_csv_kwargs, output_file=output_file)
 
     def export_file_repository(self, doc_id: int | str, output_file: Optional[PathLike] = None) -> bytes:
         """
@@ -389,19 +352,14 @@ class RedcapClient(Client):
         return self.post(api.delete_file_repository(doc_id=doc_id))
 
     # instrument
-    def get_instruments(
-        self, format: ExportFormat = "json",
-        pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None,
-    ) -> Union[List[Dict[str, Any]], pd.DataFrame]:
+    def get_instruments(self, format: ExportFormat = "json", pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None) -> Union[List[Dict[str, Any]], pd.DataFrame]:
         """
         Get a list of the project's instruments (data collection instruments).
 
         Returns:
             The response from the API containing instrument information.
         """
-        return self.post(
-            api.get_instruments(format=format), pd_read_csv_kwargs=pd_read_csv_kwargs, output_file=output_file
-        )
+        return self.post(api.get_instruments(format=format), pd_read_csv_kwargs=pd_read_csv_kwargs, output_file=output_file)
 
     # pdf
     def export_pdf(
@@ -430,18 +388,12 @@ class RedcapClient(Client):
             The response from the API containing the PDF file data.
         """
         return self.post(
-            api.export_pdf(
-                record=record, event=event, instrument=instrument,
-                repeat_instance=repeat_instance, allRecords=allRecords, compactDisplay=compactDisplay,
-            ),
+            api.export_pdf(record=record, event=event, instrument=instrument, repeat_instance=repeat_instance, allRecords=allRecords, compactDisplay=compactDisplay),
             output_file=output_file,
         )
 
     # form_event_mapping
-    def get_form_event_mappings(
-        self, arms: Optional[Iterable[int | str]] = None, format: ExportFormat = "json",
-        pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None,
-    ) -> Union[List[Dict[str, Any]], pd.DataFrame]:
+    def get_form_event_mappings(self, arms: Optional[Iterable[int | str]] = None, format: ExportFormat = "json", pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None) -> Union[List[Dict[str, Any]], pd.DataFrame]:
         """
         Get form-event mappings for the specified arms.
 
@@ -451,10 +403,7 @@ class RedcapClient(Client):
         Returns:
             The response from the API containing form-event mapping information.
         """
-        return self.post(
-            api.get_form_event_mappings(arms=arms, format=format),
-            pd_read_csv_kwargs=pd_read_csv_kwargs, output_file=output_file,
-        )
+        return self.post(api.get_form_event_mappings(arms=arms, format=format), pd_read_csv_kwargs=pd_read_csv_kwargs, output_file=output_file)
 
     def import_form_event_mappings(self, data: RedcapDataType, format: ImportFormat = "json") -> int:
         """
@@ -472,7 +421,19 @@ class RedcapClient(Client):
     def get_logs(
         self,
         format: ExportFormat = "csv",
-        logtype: Optional[LogType] = None,
+        logtype: Optional[
+            Literal[
+                "export",
+                "manage",
+                "user",
+                "record",
+                "record_add",
+                "record_edit",
+                "record_delete",
+                "lock_record",
+                "page_view",
+            ]
+        ] = None,
         user: Optional[str] = None,
         record: Optional[str] = None,
         dag: Optional[str] = None,
@@ -492,16 +453,13 @@ class RedcapClient(Client):
             dag (Optional[str]): Filter logs by Data Access Group.
             beginTime (Optional[datetime]): Filter logs by start time.
             endTime (Optional[datetime]): Filter logs by end time.
-            pd_read_csv_kwargs (Optional[Mapping[str, Any]]): Keyword arguments passed to ``pandas.read_csv``.
+            pd_read_csv_kwargs (Optional[Dict[str, Any]]): Additional keyword arguments to pass to pandas' `read_csv` function when format is 'csv'. Defaults to {}.
 
         Returns:
             The response from the API containing the log data.
         """
         return self.post(
-            api.get_logs(
-                format=format, logtype=logtype, user=user, record=record,
-                dag=dag, beginTime=beginTime, endTime=endTime,
-            ),
+            api.get_logs(format=format, logtype=logtype, user=user, record=record, dag=dag, beginTime=beginTime, endTime=endTime),
             pd_read_csv_kwargs=pd_read_csv_kwargs,
             output_file=output_file,
         )
@@ -522,7 +480,7 @@ class RedcapClient(Client):
             fields (List[str]): Specific fields to export metadata for.
             forms (List[str]): Specific forms to export metadata for.
             format (Literal["json", "csv"]): The format of the exported data.
-            pd_read_csv_kwargs (Optional[Mapping[str, Any]]): Keyword arguments passed to ``pandas.read_csv``.
+            pd_read_csv_kwargs (Optional[Dict[str, Any]]): Additional keyword arguments to pass to pandas' `read_csv` function when format is 'csv'. Defaults to {}.
 
         Returns:
             The response from the API containing the metadata.
@@ -532,19 +490,32 @@ class RedcapClient(Client):
         user_dtypes = read_csv_kwargs.get('dtype', {})
         if isinstance(user_dtypes, Mapping):
             default_dtypes = {
-                'field_name': str, 'form_name': str, 'section_header': str, 'field_type': str,
-                'field_label': str, 'select_choices_or_calculations': str, 'field_note': str,
-                'text_validation_type_or_show_slider_number': str, 'text_validation_min': str,
-                'text_validation_max': str, 'identifier': str, 'branching_logic': str,
-                'required_field': str, 'custom_alignment': str, 'question_number': str,
-                'matrix_group_name': str, 'matrix_ranking': str, 'field_annotation': str,
+                'field_name': str,
+                'form_name': str,
+                'section_header': str,
+                'field_type': str,
+                'field_label': str,
+                'select_choices_or_calculations': str,
+                'field_note': str,
+                'text_validation_type_or_show_slider_number': str,
+                'text_validation_min': str,
+                'text_validation_max': str,
+                'identifier': str,
+                'branching_logic': str,
+                'required_field': str,
+                'custom_alignment': str,
+                'question_number': str,
+                'matrix_group_name': str,
+                'matrix_ranking': str,
+                'field_annotation': str,
             }
             read_csv_kwargs['dtype'] = {**default_dtypes, **dict(user_dtypes)}
         read_csv_kwargs['keep_default_na'] = read_csv_kwargs.get('keep_default_na', False)
 
         return self.post(
             api.get_metadata(fields=fields, forms=forms, format=format),
-            pd_read_csv_kwargs=read_csv_kwargs, output_file=output_file,
+            pd_read_csv_kwargs=read_csv_kwargs,
+            output_file=output_file,
         )
 
     def import_metadata(
@@ -577,10 +548,7 @@ class RedcapClient(Client):
         """
         return self.post(api.create_project(data=data, odm=odm, format=format))
 
-    def get_project(
-        self, format: ExportFormat = "json",
-        pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None,
-    ) -> Union[Dict[str, Any], pd.DataFrame]:
+    def get_project(self, format: ExportFormat = "json", pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None) -> Union[Dict[str, Any], pd.DataFrame]:
         """
         Export project information.
 
@@ -618,11 +586,7 @@ class RedcapClient(Client):
             The response from the API containing the project XML.
         """
         return self.post(
-            api.get_project_xml(
-                returnMetadataOnly=returnMetadataOnly, records=records, fields=fields, events=events,
-                exportSurveyFields=exportSurveyFields, exportDataAccessGroups=exportDataAccessGroups,
-                filterLogic=filterLogic, exportFiles=exportFiles,
-            ),
+            api.get_project_xml(returnMetadataOnly=returnMetadataOnly, records=records, fields=fields, events=events, exportSurveyFields=exportSurveyFields, exportDataAccessGroups=exportDataAccessGroups, filterLogic=filterLogic, exportFiles=exportFiles),
             output_file=output_file,
         )
 
@@ -681,23 +645,14 @@ class RedcapClient(Client):
             csvDelimiter (Optional[str]): Delimiter for CSV export.
             decimalCharacter (Optional[str]): Decimal character for number fields.
             exportBlankForGrayFormStatus (Optional[bool]): Whether to export blank for gray form status.
-            pd_read_csv_kwargs (Optional[Mapping[str, Any]]): Keyword arguments passed to ``pandas.read_csv``.
+            pd_read_csv_kwargs (Optional[Dict[str, Any]]): Additional keyword arguments to pass to pandas' `read_csv` function when format is 'csv'. Defaults to {}.
 
         Returns:
             The response from the API containing the exported records.
         """
-        read_csv_kwargs = _merge_csv_kwargs(
-            pd_read_csv_kwargs, csv_delimiter=csvDelimiter, decimal_character=decimalCharacter
-        )
+        read_csv_kwargs = _merge_csv_kwargs(pd_read_csv_kwargs, csv_delimiter=csvDelimiter, decimal_character=decimalCharacter)
         return self.post(
-            api.export_records(
-                format=format, type=type, records=records, fields=fields, forms=forms, events=events,
-                rawOrLabel=rawOrLabel, rawOrLabelHeaders=rawOrLabelHeaders, exportCheckboxLabel=exportCheckboxLabel,
-                exportSurveyFields=exportSurveyFields, exportDataAccessGroups=exportDataAccessGroups,
-                filterLogic=filterLogic, dateRangeBegin=dateRangeBegin, dateRangeEnd=dateRangeEnd,
-                csvDelimiter=csvDelimiter, decimalCharacter=decimalCharacter,
-                exportBlankForGrayFormStatus=exportBlankForGrayFormStatus,
-            ),
+            api.export_records(format=format, type=type, records=records, fields=fields, forms=forms, events=events, rawOrLabel=rawOrLabel, rawOrLabelHeaders=rawOrLabelHeaders, exportCheckboxLabel=exportCheckboxLabel, exportSurveyFields=exportSurveyFields, exportDataAccessGroups=exportDataAccessGroups, filterLogic=filterLogic, dateRangeBegin=dateRangeBegin, dateRangeEnd=dateRangeEnd, csvDelimiter=csvDelimiter, decimalCharacter=decimalCharacter, exportBlankForGrayFormStatus=exportBlankForGrayFormStatus),
             pd_read_csv_kwargs=read_csv_kwargs,
             output_file=output_file,
         )
@@ -730,13 +685,7 @@ class RedcapClient(Client):
         Returns:
             The response from the API after importing the records.
         """
-        return self.post(
-            api.import_records(
-                data=data, format=format, type=type, returnContent=returnContent,
-                overwriteBehavior=overwriteBehavior, forceAutoNumber=forceAutoNumber,
-                backgroundProcess=backgroundProcess, dateFormat=dateFormat, csvDelimiter=csvDelimiter,
-            )
-        )
+        return self.post(api.import_records(data=data, format=format, type=type, returnContent=returnContent, overwriteBehavior=overwriteBehavior, forceAutoNumber=forceAutoNumber, backgroundProcess=backgroundProcess, dateFormat=dateFormat, csvDelimiter=csvDelimiter))
 
     def delete_records(
         self,
@@ -761,12 +710,7 @@ class RedcapClient(Client):
         Returns:
             The response from the API after deleting the records.
         """
-        return self.post(
-            api.delete_records(
-                records=records, arm=arm, instrument=instrument,
-                event=event, repeat_instance=repeat_instance, delete_logging=delete_logging,
-            )
-        )
+        return self.post(api.delete_records(records=records, arm=arm, instrument=instrument, event=event, repeat_instance=repeat_instance, delete_logging=delete_logging))
 
     def rename_record(
         self,
@@ -797,20 +741,14 @@ class RedcapClient(Client):
         return self.post(api.generate_next_record_name(), output_file=output_file)
 
     # repeating_forms_events
-    def get_repeating_forms_events(
-        self, format: ExportFormat = "json",
-        pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None,
-    ) -> Union[List[Dict[str, Any]], pd.DataFrame]:
+    def get_repeating_forms_events(self, format: ExportFormat = "json", pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None) -> Union[List[Dict[str, Any]], pd.DataFrame]:
         """
         Export repeating forms events.
 
         Returns:
             The response from the API containing repeating forms events.
         """
-        return self.post(
-            api.get_repeating_forms_events(format=format),
-            pd_read_csv_kwargs=pd_read_csv_kwargs, output_file=output_file,
-        )
+        return self.post(api.get_repeating_forms_events(format=format), pd_read_csv_kwargs=pd_read_csv_kwargs, output_file=output_file)
 
     def import_repeating_forms_events(self, data: RedcapDataType, format: ImportFormat = "json") -> int:
         """
@@ -848,20 +786,14 @@ class RedcapClient(Client):
             exportCheckboxLabel (bool, optional): Whether to export checkbox labels. Defaults to False.
             csvDelimiter (str, optional): The delimiter for CSV format. Defaults to ",".
             decimalCharacter (Optional[str], optional): The decimal character for numeric data. Defaults to None.
-            pd_read_csv_kwargs (Optional[Mapping[str, Any]]): Keyword arguments passed to ``pandas.read_csv``.
+            pd_read_csv_kwargs (Optional[Dict[str, Any]]): Additional keyword arguments to pass to pandas' `read_csv` function when format is 'csv'. Defaults to {}.
 
         Returns:
             The report data in the specified format.
         """
-        read_csv_kwargs = _merge_csv_kwargs(
-            pd_read_csv_kwargs, csv_delimiter=csvDelimiter, decimal_character=decimalCharacter
-        )
+        read_csv_kwargs = _merge_csv_kwargs(pd_read_csv_kwargs, csv_delimiter=csvDelimiter, decimal_character=decimalCharacter)
         return self.post(
-            api.get_report(
-                report_id=report_id, format=format, rawOrLabel=rawOrLabel,
-                rawOrLabelHeaders=rawOrLabelHeaders, exportCheckboxLabel=exportCheckboxLabel,
-                csvDelimiter=csvDelimiter, decimalCharacter=decimalCharacter,
-            ),
+            api.get_report(report_id=report_id, format=format, rawOrLabel=rawOrLabel, rawOrLabelHeaders=rawOrLabelHeaders, exportCheckboxLabel=exportCheckboxLabel, csvDelimiter=csvDelimiter, decimalCharacter=decimalCharacter),
             pd_read_csv_kwargs=read_csv_kwargs,
             output_file=output_file,
         )
@@ -897,10 +829,7 @@ class RedcapClient(Client):
         Returns:
             str: The survey link URL.
         """
-        return self.post(
-            api.get_survey_link(record=record, instrument=instrument, event=event, repeat_instance=repeat_instance),
-            output_file=output_file,
-        )
+        return self.post(api.get_survey_link(record=record, instrument=instrument, event=event, repeat_instance=repeat_instance), output_file=output_file)
 
     def get_participant_list(
         self,
@@ -917,14 +846,15 @@ class RedcapClient(Client):
             instrument (str): The name of the instrument (form).
             event (Optional[str], optional): The unique event name. Defaults to None.
             format (Literal["json", "csv"], optional): The format of the returned data. Defaults to "csv".
-            pd_read_csv_kwargs (Optional[Mapping[str, Any]]): Keyword arguments passed to ``pandas.read_csv``.
+            pd_read_csv_kwargs (Optional[Dict[str, Any]]): Additional keyword arguments to pass to pandas' `read_csv` function when format is 'csv'. Defaults to {}.
 
         Returns:
             The participant list in the specified format.
         """
         return self.post(
             api.get_participant_list(instrument=instrument, event=event, format=format),
-            pd_read_csv_kwargs=pd_read_csv_kwargs, output_file=output_file,
+            pd_read_csv_kwargs=pd_read_csv_kwargs,
+            output_file=output_file,
         )
 
     def get_survey_queue_link(
@@ -963,18 +893,10 @@ class RedcapClient(Client):
         Returns:
             str: The survey return code.
         """
-        return self.post(
-            api.get_survey_return_code(
-                record=record, instrument=instrument, event=event, repeat_instance=repeat_instance
-            ),
-            output_file=output_file,
-        )
+        return self.post(api.get_survey_return_code(record=record, instrument=instrument, event=event, repeat_instance=repeat_instance), output_file=output_file)
 
     # user
-    def get_users(
-        self, format: ExportFormat = "json",
-        pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None,
-    ) -> Union[List[Dict[str, Any]], pd.DataFrame]:
+    def get_users(self, format: ExportFormat = "json", pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None) -> Union[List[Dict[str, Any]], pd.DataFrame]:
         """
         Get a list of all users in the project.
 
@@ -1008,19 +930,14 @@ class RedcapClient(Client):
         return self.post(api.delete_users(users=users))
 
     # user_role
-    def get_user_roles(
-        self, format: ExportFormat = "json",
-        pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None,
-    ) -> Union[List[Dict[str, Any]], pd.DataFrame]:
+    def get_user_roles(self, format: ExportFormat = "json", pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None) -> Union[List[Dict[str, Any]], pd.DataFrame]:
         """
         Get a list of all user roles defined in the project.
 
         Returns:
             List[Dict]: A list of dictionaries containing user role information.
         """
-        return self.post(
-            api.get_user_roles(format=format), pd_read_csv_kwargs=pd_read_csv_kwargs, output_file=output_file
-        )
+        return self.post(api.get_user_roles(format=format), pd_read_csv_kwargs=pd_read_csv_kwargs, output_file=output_file)
 
     def import_user_roles(self, data: RedcapDataType, format: ImportFormat = "json") -> int:
         """
@@ -1047,19 +964,14 @@ class RedcapClient(Client):
         return self.post(api.delete_user_roles(roles=roles))
 
     #  user_role_mappings
-    def get_user_role_mappings(
-        self, format: ExportFormat = "json",
-        pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None,
-    ) -> Union[List[Dict[str, Any]], pd.DataFrame]:
+    def get_user_role_mappings(self, format: ExportFormat = "json", pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None) -> Union[List[Dict[str, Any]], pd.DataFrame]:
         """
         Get a list of all user-role assignments in the project.
 
         Returns:
             List[Dict]: A list of dictionaries containing user-role assignment information.
         """
-        return self.post(
-            api.get_user_role_mappings(format=format), pd_read_csv_kwargs=pd_read_csv_kwargs, output_file=output_file
-        )
+        return self.post(api.get_user_role_mappings(format=format), pd_read_csv_kwargs=pd_read_csv_kwargs, output_file=output_file)
 
     def import_user_role_mappings(self, data: RedcapDataType, format: ImportFormat = "json") -> int:
         """

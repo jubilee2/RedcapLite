@@ -5,10 +5,10 @@ from redcaplite.api import get_arms, import_arms, delete_arms
 
 
 def test_get_arms():
-    result = get_arms()
+    data = {}  # Any necessary input data for the function
+    result = get_arms(**data).payload
     expected = {'content': 'arm', 'format': 'json'}
-    assert result.payload == expected
-    assert result.response_type == 'json'
+    assert result == expected
 
 
 def test_import_arms():

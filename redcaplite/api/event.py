@@ -3,9 +3,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import Any, Literal, Optional
 from .schemas import get_empty_csv_columns
-from .utils import (
-    APIRequest, ExportFormat, ImportFormat, export_response_type, json_data_formatter, field_to_index, optional_field
-)
+from .utils import APIRequest, ExportFormat, ImportFormat, export_response_type, json_data_formatter, field_to_index, optional_field
 
 
 @optional_field('format', 'json')

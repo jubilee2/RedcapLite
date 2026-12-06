@@ -20,9 +20,7 @@ def get_file(record: str | int, field: str, event: Optional[str] = None, repeat_
 @require_field('field')
 @optional_field('event')
 @optional_field('repeat_instance')
-def import_file(
-    record: str | int, field: str, event: Optional[str] = None, repeat_instance: Optional[int] = None
-) -> APIRequest:
+def import_file(record: str | int, field: str, event: Optional[str] = None, repeat_instance: Optional[int] = None) -> APIRequest:
     new_data = {
         'content': 'file',
         'action': 'import',
@@ -34,9 +32,7 @@ def import_file(
 @require_field('field')
 @optional_field('event')
 @optional_field('repeat_instance')
-def delete_file(
-    record: str | int, field: str, event: Optional[str] = None, repeat_instance: Optional[int] = None
-) -> APIRequest:
+def delete_file(record: str | int, field: str, event: Optional[str] = None, repeat_instance: Optional[int] = None) -> APIRequest:
     new_data = {
         'content': 'file',
         'action': 'delete',
