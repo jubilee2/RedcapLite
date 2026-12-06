@@ -94,7 +94,8 @@ def test_export_response_type_and_schemas():
     assert export_response_type('json') == 'json'
     assert export_response_type('csv') == 'csv'
     assert export_response_type('xml') == 'text'
-    assert get_empty_csv_columns('get_arms') == ('arm_num', 'name')
+    assert get_empty_csv_columns('get_dags') == ('data_access_group_name', 'unique_group_name', 'data_access_group_id')
     assert get_empty_csv_columns('nonexistent') == ()
     assert get_empty_csv_columns('get_users') == ()
-    assert len(CSV_EMPTY_SCHEMAS) == 11
+    assert get_empty_csv_columns('get_arms') == ()
+    assert len(CSV_EMPTY_SCHEMAS) == 7

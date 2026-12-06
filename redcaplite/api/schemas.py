@@ -1,16 +1,10 @@
 from typing import Dict, Tuple
 
 CSV_EMPTY_SCHEMAS: Dict[str, Tuple[str, ...]] = {
-    'get_arms': ('arm_num', 'name'),
     'get_dags': ('data_access_group_name', 'unique_group_name', 'data_access_group_id'),
     'get_user_dag_mappings': ('username', 'redcap_data_access_group'),
-    'get_events': (
-        'event_name', 'arm_num', 'day_offset', 'offset_min', 'offset_max',
-        'unique_event_name', 'custom_event_label', 'event_id',
-    ),
     'get_field_names': ('original_field_name', 'choice_value', 'export_field_name'),
     'get_instruments': ('instrument_name', 'instrument_label'),
-    'get_form_event_mappings': ('arm_num', 'unique_event_name', 'form'),
     'get_logs': ('timestamp', 'username', 'action', 'details', 'record'),
     'get_metadata': (
         'field_name', 'form_name', 'section_header', 'field_type', 'field_label',
@@ -19,7 +13,6 @@ CSV_EMPTY_SCHEMAS: Dict[str, Tuple[str, ...]] = {
         'required_field', 'custom_alignment', 'question_number', 'matrix_group_name',
         'matrix_ranking', 'field_annotation',
     ),
-    'get_repeating_forms_events': ('event_name', 'form_name', 'custom_form_label'),
     'get_participant_list': (
         'email', 'email_occurrence', 'identifier', 'record', 'invitation_sent_status',
         'invitation_send_time', 'response_status', 'survey_access_code', 'survey_link',

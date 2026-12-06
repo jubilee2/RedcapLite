@@ -782,9 +782,9 @@ def test_v3_timeout_and_api_exception():
 def test_v3_output_file_and_empty_csv_schemas(client, tmp_path):
     empty_resp = mock_response_factory(return_text='')
     with patch('requests.post', return_value=empty_resp):
-        arms_df = client.get_arms(format='csv')
-        assert list(arms_df.columns) == ['arm_num', 'name']
-        assert len(arms_df) == 0
+        dags_df = client.get_dags(format='csv')
+        assert list(dags_df.columns) == ['data_access_group_name', 'unique_group_name', 'data_access_group_id']
+        assert len(dags_df) == 0
 
     bin_resp = mock_response_factory(return_text='')
     bin_resp.content = b'%PDF-1.4'

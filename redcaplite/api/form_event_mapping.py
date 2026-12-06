@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from typing import Any, Optional
-from .schemas import get_empty_csv_columns
 from .utils import APIRequest, ExportFormat, ImportFormat, export_response_type, json_data_formatter, field_to_index, optional_field
 
 
@@ -12,7 +11,7 @@ def get_form_event_mappings(arms: Optional[Iterable[int | str]] = None, format: 
     new_data = {
         'content': 'formEventMapping',
     }
-    return APIRequest(new_data, export_response_type(format), get_empty_csv_columns('get_form_event_mappings'))
+    return APIRequest(new_data, export_response_type(format))
 
 
 @json_data_formatter
