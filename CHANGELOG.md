@@ -26,6 +26,9 @@ The format is based on Keep a Changelog, with entries listed in reverse chronolo
 - Replaced unconditional `print('HTTP Status: ...')` stdout output with `logging.getLogger(__name__).debug(...)`.
 - Prevented in-place mutation of caller payload dictionaries when attaching `token` and `returnFormat`.
 
+### Removed
+- Removed the unused legacy HTTP handler decorators from `redcaplite.http` (`response_error_handler`, `csv_handler`, `json_handler`, `text_handler`, `file_download_handler`, `file_upload_handler`); `Client` now uses `check_response`, `parse_response`, and `write_output_file`.
+
 ### Fixed
 - Fixed `import_records` with `returnContent="auto_ids"`, `"ids"`, `"count"`, and `"nothing"` when importing `DataFrame` / CSV payloads.
 - Fixed single-column, zero-row CSV exports (e.g., `"record_id\n"`) returning a raw string instead of an empty `DataFrame`.

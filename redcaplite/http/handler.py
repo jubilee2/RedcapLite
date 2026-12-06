@@ -54,15 +54,6 @@ def check_response(response: requests.Response) -> requests.Response:
     )
 
 
-def response_error_handler(func):
-    def wrapper(obj, data, files=None):
-        payload = dict(data)
-        payload['returnFormat'] = 'json'
-        response = func(obj, payload, files=files)
-        return check_response(response)
-    return wrapper
-
-
 def _parse_csv_text(
     text: str,
     pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None,
@@ -73,33 +64,6 @@ def _parse_csv_text(
     csv_kwargs = dict(pd_read_csv_kwargs) if pd_read_csv_kwargs else {}
     with io.StringIO(text) as io_string:
         return pd.read_csv(io_string, **csv_kwargs)
-
-
-def csv_handler(func):
-    def wrapper(obj, data, pd_read_csv_kwargs=None, empty_columns: Sequence[str] = ()):
-        payload = dict(data)
-        payload['format'] = 'csv'
-        response = func(obj, payload)
-        if payload.get('returnContent') == 'ids':
-            return response.json()
-        return _parse_csv_text(response.text, pd_read_csv_kwargs, empty_columns)
-    return wrapper
-
-
-def json_handler(func):
-    def wrapper(obj, data):
-        payload = dict(data)
-        payload['format'] = 'json'
-        response = func(obj, payload)
-        return response.json()
-    return wrapper
-
-
-def text_handler(func):
-    def wrapper(obj, data):
-        response = func(obj, data)
-        return response.text
-    return wrapper
 
 
 def _parse_header_param(raw_header: str, header_name: str, param_name: str) -> Optional[str]:
@@ -148,24 +112,6 @@ def write_output_file(
     target_path.parent.mkdir(parents=True, exist_ok=True)
     target_path.write_text(response.text, encoding='utf-8')
     return target_path
-
-
-def file_download_handler(func):
-    def wrapper(obj, data, file_dictionary=''):
-        response = func(obj, data)
-        file_name = extract_download_filename(getattr(response, 'headers', None))
-        with open(os.path.join(file_dictionary, file_name), 'wb') as f:
-            f.write(response.content)
-        return response
-    return wrapper
-
-
-def file_upload_handler(func):
-    def wrapper(obj, file_path, data):
-        with open(file_path, 'rb') as file_obj:
-            response = func(obj, data, files={'file': file_obj})
-        return response
-    return wrapper
 
 
 def _parse_count_text(text: str) -> int:
