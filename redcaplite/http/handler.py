@@ -67,10 +67,10 @@ def _parse_csv_text(
         return pd.read_csv(io_string, **csv_kwargs)
 
 
-def _parse_header_param(raw_header: str, header_name: str, param_name: str) -> Optional[str]:
+def _parse_header_param(raw_header: str, param_name: str) -> Optional[str]:
     msg = Message()
-    msg[header_name] = raw_header
-    param = msg.get_param(param_name, header=header_name)
+    msg['working'] = raw_header
+    param = msg.get_param(param_name, header='working')
     if not param:
         return None
     clean_name = Path(collapse_rfc2231_value(param).strip().strip('"')).name
@@ -84,7 +84,7 @@ def extract_download_filename(headers: Optional[Mapping[str, str]]) -> str:
     for header_name, param_name in (('content-type', 'name'), ('content-disposition', 'filename')):
         raw_header = normalized.get(header_name)
         if raw_header:
-            parsed = _parse_header_param(raw_header, header_name, param_name)
+            parsed = _parse_header_param(raw_header, param_name)
             if parsed:
                 return parsed
     return 'download.raw'
