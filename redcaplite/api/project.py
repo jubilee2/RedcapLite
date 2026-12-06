@@ -1,8 +1,16 @@
 from __future__ import annotations
 
-from typing import Any, Optional, Sequence
+from collections.abc import Iterable
+from typing import Any, Optional
 
-from .utils import APIRequest, ExportFormat, ImportFormat, build_payload, export_response_type
+from .utils import (
+    APIRequest,
+    ExportFormat,
+    ImportFormat,
+    build_payload,
+    export_response_type,
+    field_to_index,
+)
 
 
 def create_project(
@@ -42,11 +50,14 @@ def get_project(format: ExportFormat = "json") -> APIRequest:
     )
 
 
+@field_to_index("records")
+@field_to_index("fields")
+@field_to_index("events")
 def get_project_xml(
     returnMetadataOnly: bool = False,
-    records: Optional[Sequence[str | int]] = None,
-    fields: Optional[Sequence[str]] = None,
-    events: Optional[Sequence[str]] = None,
+    records: Optional[Iterable[str | int]] = None,
+    fields: Optional[Iterable[str]] = None,
+    events: Optional[Iterable[str]] = None,
     exportSurveyFields: bool = False,
     exportDataAccessGroups: bool = False,
     filterLogic: Optional[str] = None,
@@ -63,7 +74,6 @@ def get_project_xml(
                 "exportFiles": exportFiles,
             },
             optional={"filterLogic": filterLogic},
-            indexed={"records": records, "fields": fields, "events": events},
         ),
         response_type="text",
     )

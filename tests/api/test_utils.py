@@ -1,4 +1,5 @@
 from datetime import date, datetime
+import inspect
 import pandas as pd
 import pytest
 
@@ -7,6 +8,7 @@ from redcaplite.api.utils import (
     APIRequest,
     build_payload,
     export_response_type,
+    field_to_index,
     serialize_data,
     serialize_value,
 )
@@ -47,20 +49,77 @@ def test_serialize_data_dataframe_dict_list_and_str():
         serialize_data(None)
 
 
-def test_build_payload_rejects_string_for_sequence_fields():
-    with pytest.raises(TypeError, match="must be a sequence"):
-        build_payload({"content": "record"}, indexed={"records": "101"})
+def test_field_to_index_preserves_signature_and_supports_stacked_iterables():
+    @field_to_index("records")
+    @field_to_index("fields")
+    def sample_export(records=None, fields=None, format="csv") -> APIRequest:
+        return APIRequest(
+            payload={"content": "record", "format": format},
+            response_type="csv",
+        )
 
-    with pytest.raises(TypeError, match="must be a sequence"):
-        build_payload({"content": "record"}, required_indexed={"records": "101"})
+    sig = inspect.signature(sample_export)
+    assert list(sig.parameters.keys()) == ["records", "fields", "format"]
+
+    # Positional, keyword, pd.Series, and generator inputs
+    series_records = pd.Series([101, 102])
+    gen_fields = (f for f in ["record_id", "age"])
+    req = sample_export(series_records, fields=gen_fields)
+    assert req.payload == {
+        "content": "record",
+        "format": "csv",
+        "records[0]": "101",
+        "records[1]": "102",
+        "fields[0]": "record_id",
+        "fields[1]": "age",
+    }
+    assert req.response_type == "csv"
+
+    # Optional None and empty list omit indexed keys cleanly
+    assert sample_export().payload == {"content": "record", "format": "csv"}
+    assert sample_export(records=[]).payload == {"content": "record", "format": "csv"}
 
 
-def test_build_payload_rejects_empty_required_indexed():
+def test_field_to_index_supports_plain_dict_return():
+    @field_to_index("arms")
+    def legacy_builder(arms=None):
+        return {"content": "arm"}
+
+    assert legacy_builder([1, 2]) == {
+        "content": "arm",
+        "arms[0]": "1",
+        "arms[1]": "2",
+    }
+
+
+def test_field_to_index_rejects_invalid_types_and_missing_required():
+    @field_to_index("records")
+    def optional_records(records=None) -> APIRequest:
+        return APIRequest(payload={"content": "record"})
+
+    @field_to_index("arms", required=True)
+    def required_arms(arms) -> APIRequest:
+        return APIRequest(payload={"content": "arm", "action": "delete"})
+
+    for bad_input in ("101", b"101", {"0": "101"}, 101):
+        with pytest.raises(TypeError, match="must be an iterable of items"):
+            optional_records(bad_input)
+        with pytest.raises(TypeError, match="must be an iterable of items"):
+            required_arms(bad_input)
+
     with pytest.raises(ValueError, match="must not be empty"):
-        build_payload({"content": "arm"}, required_indexed={"arms": []})
+        required_arms([])
 
     with pytest.raises(ValueError, match="must not be None"):
-        build_payload({"content": "arm"}, required_indexed={"arms": None})  # type: ignore[dict-item]
+        required_arms(None)
+
+
+def test_field_to_index_invalid_parameter_raises_at_decoration_time():
+    with pytest.raises(ValueError, match="target parameter not found"):
+
+        @field_to_index("nonexistent")
+        def bad_endpoint(arms=None) -> APIRequest:
+            return APIRequest(payload={"content": "arm"})
 
 
 def test_build_payload_required_none_raises():

@@ -48,7 +48,14 @@ from .user import delete_users, get_users, import_users
 from .user_dag_mapping import get_user_dag_mappings, import_user_dag_mappings
 from .user_role import delete_user_roles, get_user_roles, import_user_roles
 from .user_role_mapping import get_user_role_mappings, import_user_role_mappings
-from .utils import APIRequest, ExportFormat, ImportFormat, ResponseType, build_payload
+from .utils import (
+    APIRequest,
+    ExportFormat,
+    ImportFormat,
+    ResponseType,
+    build_payload,
+    field_to_index,
+)
 from .version import get_version
 
 __all__ = [
@@ -76,6 +83,7 @@ __all__ = [
     "export_file_repository",
     "export_pdf",
     "export_records",
+    "field_to_index",
     "generate_next_record_name",
     "get_arms",
     "get_dags",

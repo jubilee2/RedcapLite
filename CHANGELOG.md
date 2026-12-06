@@ -12,6 +12,7 @@ The format is based on Keep a Changelog, with entries listed in reverse chronolo
 
 ### Added
 - Introduced declarative `APIRequest(payload, response_type, empty_columns)` specifications in `redcaplite.api` to decouple REDCap request `format` parameters from HTTP response parsing.
+- Upgraded `@field_to_index(field, required=False)` decorator in `redcaplite.api` to preserve exact function signatures and static types (`ParamSpec`), accept general iterables (including `pandas.Series` and generators) while rejecting strings/mappings, and support both `APIRequest` and `dict` payloads.
 - Added `requests.Session` connection pooling, context manager support (`with RedcapClient(...) as client:`), configurable `timeout` (default `60.0s`), and `verify` options on `Client` and `RedcapClient`.
 - Added optional `output_file` raw persistence across all text, JSON, CSV, XML, and binary download endpoints (`get_file`, `export_pdf`, `export_file_repository`).
 - Added centralized `CSV_EMPTY_SCHEMAS` so empty CSV responses on fixed-schema endpoints (`get_arms`, `get_dags`, `get_events`, `get_field_names`, `get_instruments`, `get_form_event_mappings`, `get_logs`, `get_metadata`, `get_repeating_forms_events`, `get_participant_list`, `get_users`, `get_user_roles`, `get_user_role_mappings`, `list_file_repository`) return zero-row `DataFrame`s with expected columns.

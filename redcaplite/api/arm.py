@@ -1,20 +1,26 @@
 from __future__ import annotations
 
-from typing import Any, Literal, Optional, Sequence
+from collections.abc import Iterable
+from typing import Any, Literal, Optional
 
 from .schemas import get_empty_csv_columns
-from .utils import APIRequest, ExportFormat, ImportFormat, build_payload, export_response_type
+from .utils import (
+    APIRequest,
+    ExportFormat,
+    ImportFormat,
+    build_payload,
+    export_response_type,
+    field_to_index,
+)
 
 
+@field_to_index("arms")
 def get_arms(
-    arms: Optional[Sequence[UnionIntOrStr]] = None,
+    arms: Optional[Iterable[int | str]] = None,
     format: ExportFormat = "json",
 ) -> APIRequest:
     return APIRequest(
-        payload=build_payload(
-            {"content": "arm", "format": format},
-            indexed={"arms": arms},
-        ),
+        payload=build_payload({"content": "arm", "format": format}),
         response_type=export_response_type(format),
         empty_columns=get_empty_csv_columns("get_arms"),
     )
@@ -36,14 +42,9 @@ def import_arms(
     )
 
 
-def delete_arms(arms: Sequence[UnionIntOrStr]) -> APIRequest:
+@field_to_index("arms", required=True)
+def delete_arms(arms: Iterable[int | str]) -> APIRequest:
     return APIRequest(
-        payload=build_payload(
-            {"content": "arm", "action": "delete", "format": "json"},
-            required_indexed={"arms": arms},
-        ),
+        payload=build_payload({"content": "arm", "action": "delete", "format": "json"}),
         response_type="count",
     )
-
-
-UnionIntOrStr = int | str

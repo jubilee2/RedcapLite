@@ -1,9 +1,22 @@
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import date, datetime
+import functools
+import inspect
 import json
-from typing import Any, Dict, Literal, Mapping, Optional, Sequence, Tuple
+from typing import (
+    Any,
+    Callable,
+    Dict,
+    Literal,
+    Optional,
+    ParamSpec,
+    Tuple,
+    TypeVar,
+    overload,
+)
 
 import pandas as pd
 
@@ -14,6 +27,9 @@ ExportFormat = Literal["json", "csv"]
 ImportFormat = Literal["json", "csv"]
 
 _UNSET = object()
+
+P = ParamSpec("P")
+R = TypeVar("R", "APIRequest", Dict[str, Any])
 
 
 @dataclass(frozen=True)
@@ -52,21 +68,85 @@ def serialize_data(
     return data, default_format
 
 
-def _expand_indexed_field(
-    payload: Dict[str, Any],
+def _extract_indexed_entries(
     field: str,
-    items: Sequence[Any],
+    items: Any,
     *,
-    require_non_empty: bool = False,
-) -> None:
-    if isinstance(items, (str, bytes)):
+    required: bool,
+) -> Dict[str, str]:
+    if items is None:
+        if required:
+            raise ValueError(f"Required parameter '{field}' must not be None.")
+        return {}
+    if isinstance(items, (str, bytes, Mapping)) or not isinstance(items, Iterable):
         raise TypeError(
-            f"Parameter '{field}' must be a sequence of items (e.g. list), not {type(items).__name__}."
+            f"Parameter '{field}' must be an iterable of items (e.g. list), not {type(items).__name__}."
         )
-    if require_non_empty and len(items) == 0:
+    item_list = list(items)
+    if required and not item_list:
         raise ValueError(f"Required parameter '{field}' must not be empty.")
-    for index, item in enumerate(items):
-        payload[f"{field}[{index}]"] = str(item)
+    return {f"{field}[{index}]": str(item) for index, item in enumerate(item_list)}
+
+
+@overload
+def _merge_indexed_result(
+    result: APIRequest, indexed_entries: Dict[str, str]
+) -> APIRequest: ...
+
+
+@overload
+def _merge_indexed_result(
+    result: Dict[str, Any], indexed_entries: Dict[str, str]
+) -> Dict[str, Any]: ...
+
+
+def _merge_indexed_result(
+    result: APIRequest | Dict[str, Any],
+    indexed_entries: Dict[str, str],
+) -> APIRequest | Dict[str, Any]:
+    if isinstance(result, APIRequest):
+        return APIRequest(
+            payload={**result.payload, **indexed_entries},
+            response_type=result.response_type,
+            empty_columns=result.empty_columns,
+        )
+    return {**result, **indexed_entries}
+
+
+def field_to_index(
+    field: str,
+    required: bool = False,
+) -> Callable[[Callable[P, R]], Callable[P, R]]:
+    """
+    Decorator that expands an iterable function argument into REDCap indexed form keys
+    (e.g. ``arms=[1, 2]`` -> ``{'arms[0]': '1', 'arms[1]': '2'}``) while preserving
+    the wrapped function's signature and static types.
+    """
+
+    def decorator(func: Callable[P, R]) -> Callable[P, R]:
+        sig = inspect.signature(func)
+        if field not in sig.parameters:
+            raise ValueError(
+                f"@field_to_index('{field}') target parameter not found in {func.__name__}{sig}."
+            )
+
+        @functools.wraps(func)
+        def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
+            bound = sig.bind(*args, **kwargs)
+            bound.apply_defaults()
+            indexed_entries = _extract_indexed_entries(
+                field,
+                bound.arguments.get(field),
+                required=required,
+            )
+            result = func(*args, **kwargs)
+            if not indexed_entries:
+                return result
+            return _merge_indexed_result(result, indexed_entries)
+
+        return wrapper
+
+    return decorator
 
 
 def _apply_required_fields(payload: Dict[str, Any], fields: Mapping[str, Any]) -> None:
@@ -82,27 +162,11 @@ def _apply_optional_fields(payload: Dict[str, Any], fields: Mapping[str, Any]) -
             payload[key] = serialize_value(value)
 
 
-def _apply_indexed_fields(
-    payload: Dict[str, Any],
-    fields: Mapping[str, Optional[Sequence[Any]]],
-    *,
-    required: bool = False,
-) -> None:
-    for field, items in fields.items():
-        if items is None:
-            if required:
-                raise ValueError(f"Required parameter '{field}' must not be None.")
-            continue
-        _expand_indexed_field(payload, field, items, require_non_empty=required)
-
-
 def build_payload(
     base: Mapping[str, Any],
     *,
     required: Optional[Mapping[str, Any]] = None,
     optional: Optional[Mapping[str, Any]] = None,
-    indexed: Optional[Mapping[str, Optional[Sequence[Any]]]] = None,
-    required_indexed: Optional[Mapping[str, Sequence[Any]]] = None,
     data: Any = _UNSET,
     default_data_format: str = "json",
     csv_delimiter: Optional[str] = None,
@@ -114,10 +178,6 @@ def build_payload(
         _apply_required_fields(payload, required)
     if optional:
         _apply_optional_fields(payload, optional)
-    if indexed:
-        _apply_indexed_fields(payload, indexed, required=False)
-    if required_indexed:
-        _apply_indexed_fields(payload, required_indexed, required=True)
 
     if data is not _UNSET:
         serialized_data, resolved_format = serialize_data(

@@ -1,20 +1,26 @@
 from __future__ import annotations
 
-from typing import Any, Optional, Sequence
+from collections.abc import Iterable
+from typing import Any, Optional
 
 from .schemas import get_empty_csv_columns
-from .utils import APIRequest, ExportFormat, ImportFormat, build_payload, export_response_type
+from .utils import (
+    APIRequest,
+    ExportFormat,
+    ImportFormat,
+    build_payload,
+    export_response_type,
+    field_to_index,
+)
 
 
+@field_to_index("arms")
 def get_form_event_mappings(
-    arms: Optional[Sequence[int | str]] = None,
+    arms: Optional[Iterable[int | str]] = None,
     format: ExportFormat = "json",
 ) -> APIRequest:
     return APIRequest(
-        payload=build_payload(
-            {"content": "formEventMapping", "format": format},
-            indexed={"arms": arms},
-        ),
+        payload=build_payload({"content": "formEventMapping", "format": format}),
         response_type=export_response_type(format),
         empty_columns=get_empty_csv_columns("get_form_event_mappings"),
     )

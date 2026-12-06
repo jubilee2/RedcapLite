@@ -1,9 +1,17 @@
 from __future__ import annotations
 
-from typing import Any, Sequence
+from collections.abc import Iterable
+from typing import Any
 
 from .schemas import get_empty_csv_columns
-from .utils import APIRequest, ExportFormat, ImportFormat, build_payload, export_response_type
+from .utils import (
+    APIRequest,
+    ExportFormat,
+    ImportFormat,
+    build_payload,
+    export_response_type,
+    field_to_index,
+)
 
 
 def get_user_roles(format: ExportFormat = "json") -> APIRequest:
@@ -25,11 +33,9 @@ def import_user_roles(data: Any, format: ImportFormat = "json") -> APIRequest:
     )
 
 
-def delete_user_roles(roles: Sequence[str | int]) -> APIRequest:
+@field_to_index("roles", required=True)
+def delete_user_roles(roles: Iterable[str | int]) -> APIRequest:
     return APIRequest(
-        payload=build_payload(
-            {"content": "userRole", "action": "delete", "format": "json"},
-            required_indexed={"roles": roles},
-        ),
+        payload=build_payload({"content": "userRole", "action": "delete", "format": "json"}),
         response_type="count",
     )

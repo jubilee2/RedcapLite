@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 import os
-from typing import Any, Dict, List, Literal, Mapping, Optional, Sequence, Union
+from typing import Any, Dict, List, Literal, Mapping, Optional, Iterable, Union
 
 import pandas as pd
 import requests
@@ -100,7 +100,7 @@ class RedcapClient(Client):
     # ------------------------------------------------------------------
     def get_arms(
         self,
-        arms: Optional[Sequence[int | str]] = None,
+        arms: Optional[Iterable[int | str]] = None,
         format: ExportFormat = "json",
         pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None,
         output_file: Optional[PathLike] = None,
@@ -121,7 +121,7 @@ class RedcapClient(Client):
         """Import or update arms in a longitudinal project."""
         return self.post(api.import_arms(data=data, override=override, format=format))
 
-    def delete_arms(self, arms: Sequence[int | str]) -> int:
+    def delete_arms(self, arms: Iterable[int | str]) -> int:
         """Delete arms from a longitudinal project."""
         return self.post(api.delete_arms(arms=arms))
 
@@ -149,7 +149,7 @@ class RedcapClient(Client):
         """Import or update Data Access Groups (DAGs)."""
         return self.post(api.import_dags(data=data, format=format))
 
-    def delete_dags(self, dags: Sequence[str]) -> int:
+    def delete_dags(self, dags: Iterable[str]) -> int:
         """Delete Data Access Groups (DAGs) by unique group name."""
         return self.post(api.delete_dags(dags=dags))
 
@@ -186,7 +186,7 @@ class RedcapClient(Client):
     # ------------------------------------------------------------------
     def get_events(
         self,
-        arms: Optional[Sequence[int | str]] = None,
+        arms: Optional[Iterable[int | str]] = None,
         format: ExportFormat = "json",
         pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None,
         output_file: Optional[PathLike] = None,
@@ -207,7 +207,7 @@ class RedcapClient(Client):
         """Import or update events in a longitudinal project."""
         return self.post(api.import_events(data=data, override=override, format=format))
 
-    def delete_events(self, events: Sequence[str]) -> int:
+    def delete_events(self, events: Iterable[str]) -> int:
         """Delete events from a longitudinal project by unique event name."""
         return self.post(api.delete_events(events=events))
 
@@ -395,7 +395,7 @@ class RedcapClient(Client):
     # ------------------------------------------------------------------
     def get_form_event_mappings(
         self,
-        arms: Optional[Sequence[int | str]] = None,
+        arms: Optional[Iterable[int | str]] = None,
         format: ExportFormat = "json",
         pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None,
         output_file: Optional[PathLike] = None,
@@ -450,8 +450,8 @@ class RedcapClient(Client):
     # ------------------------------------------------------------------
     def get_metadata(
         self,
-        fields: Optional[Sequence[str]] = None,
-        forms: Optional[Sequence[str]] = None,
+        fields: Optional[Iterable[str]] = None,
+        forms: Optional[Iterable[str]] = None,
         format: ExportFormat = "csv",
         pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None,
         output_file: Optional[PathLike] = None,
@@ -508,9 +508,9 @@ class RedcapClient(Client):
     def get_project_xml(
         self,
         returnMetadataOnly: bool = False,
-        records: Optional[Sequence[str | int]] = None,
-        fields: Optional[Sequence[str]] = None,
-        events: Optional[Sequence[str]] = None,
+        records: Optional[Iterable[str | int]] = None,
+        fields: Optional[Iterable[str]] = None,
+        events: Optional[Iterable[str]] = None,
         exportSurveyFields: bool = False,
         exportDataAccessGroups: bool = False,
         filterLogic: Optional[str] = None,
@@ -547,10 +547,10 @@ class RedcapClient(Client):
         self,
         format: RecordExportFormat = "csv",
         type: RecordType = "flat",
-        records: Optional[Sequence[str | int]] = None,
-        fields: Optional[Sequence[str]] = None,
-        forms: Optional[Sequence[str]] = None,
-        events: Optional[Sequence[str]] = None,
+        records: Optional[Iterable[str | int]] = None,
+        fields: Optional[Iterable[str]] = None,
+        forms: Optional[Iterable[str]] = None,
+        events: Optional[Iterable[str]] = None,
         rawOrLabel: Literal["raw", "label"] = "raw",
         rawOrLabelHeaders: Optional[Literal["raw", "label"]] = None,
         exportCheckboxLabel: Optional[bool] = None,
@@ -624,7 +624,7 @@ class RedcapClient(Client):
 
     def delete_records(
         self,
-        records: Sequence[str | int],
+        records: Iterable[str | int],
         arm: Optional[int | str] = None,
         instrument: Optional[str] = None,
         event: Optional[str] = None,
@@ -831,7 +831,7 @@ class RedcapClient(Client):
         """Import or update project users and privileges."""
         return self.post(api.import_users(data=data, format=format))
 
-    def delete_users(self, users: Sequence[str]) -> int:
+    def delete_users(self, users: Iterable[str]) -> int:
         """Delete users from the project by username."""
         return self.post(api.delete_users(users=users))
 
@@ -856,7 +856,7 @@ class RedcapClient(Client):
         """Import or update user roles in the project."""
         return self.post(api.import_user_roles(data=data, format=format))
 
-    def delete_user_roles(self, roles: Sequence[str | int]) -> int:
+    def delete_user_roles(self, roles: Iterable[str | int]) -> int:
         """Delete user roles from the project by unique role name."""
         return self.post(api.delete_user_roles(roles=roles))
 

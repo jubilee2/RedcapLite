@@ -1,9 +1,17 @@
 from __future__ import annotations
 
-from typing import Any, Sequence
+from collections.abc import Iterable
+from typing import Any
 
 from .schemas import get_empty_csv_columns
-from .utils import APIRequest, ExportFormat, ImportFormat, build_payload, export_response_type
+from .utils import (
+    APIRequest,
+    ExportFormat,
+    ImportFormat,
+    build_payload,
+    export_response_type,
+    field_to_index,
+)
 
 
 def get_dags(format: ExportFormat = "json") -> APIRequest:
@@ -25,12 +33,10 @@ def import_dags(data: Any, format: ImportFormat = "json") -> APIRequest:
     )
 
 
-def delete_dags(dags: Sequence[str]) -> APIRequest:
+@field_to_index("dags", required=True)
+def delete_dags(dags: Iterable[str]) -> APIRequest:
     return APIRequest(
-        payload=build_payload(
-            {"content": "dag", "action": "delete", "format": "json"},
-            required_indexed={"dags": dags},
-        ),
+        payload=build_payload({"content": "dag", "action": "delete", "format": "json"}),
         response_type="count",
     )
 

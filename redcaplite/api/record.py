@@ -1,13 +1,15 @@
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import datetime
-from typing import Any, Literal, Optional, Sequence
+from typing import Any, Literal, Optional
 
 from .utils import (
     APIRequest,
     ResponseType,
     build_payload,
     export_response_type,
+    field_to_index,
 )
 
 RecordExportFormat = Literal["json", "csv", "xml", "odm"]
@@ -29,13 +31,17 @@ def _import_records_response_type(
     return "empty"
 
 
+@field_to_index("records")
+@field_to_index("fields")
+@field_to_index("forms")
+@field_to_index("events")
 def export_records(
     format: RecordExportFormat = "csv",
     type: RecordType = "flat",
-    records: Optional[Sequence[str | int]] = None,
-    fields: Optional[Sequence[str]] = None,
-    forms: Optional[Sequence[str]] = None,
-    events: Optional[Sequence[str]] = None,
+    records: Optional[Iterable[str | int]] = None,
+    fields: Optional[Iterable[str]] = None,
+    forms: Optional[Iterable[str]] = None,
+    events: Optional[Iterable[str]] = None,
     rawOrLabel: Optional[Literal["raw", "label"]] = "raw",
     rawOrLabelHeaders: Optional[Literal["raw", "label"]] = None,
     exportCheckboxLabel: Optional[bool] = None,
@@ -68,12 +74,6 @@ def export_records(
                 "csvDelimiter": csvDelimiter,
                 "decimalCharacter": decimalCharacter,
                 "exportBlankForGrayFormStatus": exportBlankForGrayFormStatus,
-            },
-            indexed={
-                "records": records,
-                "fields": fields,
-                "forms": forms,
-                "events": events,
             },
         ),
         response_type=export_response_type(format),
@@ -117,8 +117,9 @@ def import_records(
     )
 
 
+@field_to_index("records", required=True)
 def delete_records(
-    records: Sequence[str | int],
+    records: Iterable[str | int],
     arm: Optional[int | str] = None,
     instrument: Optional[str] = None,
     event: Optional[str] = None,
@@ -135,7 +136,6 @@ def delete_records(
                 "repeat_instance": repeat_instance,
                 "delete_logging": delete_logging,
             },
-            required_indexed={"records": records},
         ),
         response_type="count",
     )
