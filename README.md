@@ -6,16 +6,28 @@
 [![PyPI Downloads](https://static.pepy.tech/badge/redcaplite/month)](https://pepy.tech/projects/redcaplite)
 [![PyPI Downloads](https://static.pepy.tech/badge/redcaplite)](https://pepy.tech/projects/redcaplite)
 
-**Lightweight, user-friendly Python client for the REDCap API.**
+**A Python client for REDCap with integrated CLI support.**
 
-`redcaplite` makes it easy to connect to your REDCap project and perform common operations with minimal code. Whether you're a researcher automating data pulls or a developer building integrations, `redcaplite` keeps things simple and efficient.
+`redcaplite` helps you connect to REDCap projects and perform common API and CLI workflows from one package. Whether you're a researcher automating data pulls or a developer building integrations, `redcaplite` supports both scripted API usage and command-line operations.
+
+## ✨ v2.2.1 – Safer metadata sync workflow
+
+Version 2.2.1 adds a safer metadata sync workflow with dry-run previews, clearer identity diagnostics, backup export support, and summary output while keeping the command-first style (`rcl <command> <profile> ...`).
+
+The CLI provides:
+- Profile-based access (`rcl <command> <profile> ...`)
+- Structured metadata management commands
+- Automation-friendly workflows for scripting and pipelines
+
+This release provides a unified package for REDCap API access and CLI workflows.
 
 ## Key Features
 
--   Intuitive interface for the most common REDCap API endpoints.
--   Installable from PyPI and ready to use in seconds.
+-   Python client support for the most common REDCap API endpoints.
+-   Integrated `rcl` CLI included in the standard installation.
 -   Fully typed and tested for reliable data exchange.
--   Minimal dependencies to keep your environment lean.
+-   Requires Python 3.11 or newer.
+-   Runtime dependencies include `keyring`, `pandas>=3.0`, `pyyaml`, and `requests`.
 
 ## Prerequisites
 Before using `redcaplite`, you need to obtain two key pieces of information from your REDCap project's API page:
@@ -29,7 +41,12 @@ To install `redcaplite` from the Python Package Index (PyPI), run the following 
 ```sh
 pip install redcaplite
 ```
-This is the recommended installation method for most users.
+This installs the package together with its runtime dependencies: `keyring`, `pandas>=3.0`, `pyyaml`, and `requests`. This is the recommended installation method for most users, and it includes the `rcl` command for CLI usage:
+```sh
+rcl --help
+```
+
+> **Windows PATH note:** If `rcl` is not recognized after installation, add `C:\Users\YOUR_USERNAME\AppData\Local\Python\pythoncore-3.14-64\Scripts` to your `PATH`, then open a new terminal and run `rcl --help` again.
 
 ### From Source (for Development)
 If you plan to contribute to `redcaplite` or require the latest development version, you can install it directly from the source code:
@@ -79,6 +96,91 @@ except Exception as e:
     print("Please ensure your API URL and token are correct, the REDCap API is accessible, and your project has API permissions enabled.")
 
 ```
+
+## CLI Commands
+
+> **CLI style note:** The CLI uses command-first ordering: `rcl <command> <profile> ...` (not `rcl <profile> <command>`).
+
+The `rcl` command now includes an interactive setup workflow, a profile-scoped metadata command tree, a profile listing command, and a top-level metadata sync command.
+
+> **Important update:** the REDCap CLI is no longer limited to setup alone. You can now use `rcl` to perform REDCap operations directly from the command line, including metadata listing, add/edit workflows, and field removal.
+
+Internally, CLI commands can now share a single bootstrap helper, `redcaplite.cli.helpers.build_client(profile_name)`, to load the saved profile URL, load the stored token, raise typed `ProfileNotFoundError` or `TokenNotFoundError` exceptions when access is incomplete, and return a ready `RedcapClient` instance for metadata workflows.
+
+### Setup profiles
+
+Use `rcl setup <profile>` to create or update a stored REDCap connection profile. The command will:
+
+- load the requested profile from the saved CLI config
+- prompt for the REDCap API URL and create the profile when it does not already exist
+- detect an existing token and ask before replacing it
+- prompt for the REDCap API token securely
+- validate the URL/token pair against the REDCap API before saving it
+- store profile details in a PyYAML-managed `profiles.yml` file and save the token through the OS secret store when available (service `rcl`, account = profile name), falling back to the local `redcaplite` config directory only when no system keyring backend is installed
+
+Example:
+
+```sh
+rcl setup data_project
+```
+
+### Metadata command tree
+
+The CLI now supports metadata inspection, export, plus add/edit/remove metadata write workflows:
+
+```sh
+rcl metadata <profile> pull
+rcl metadata <profile> list [--form <form_name>] [--field <field_name>]
+rcl metadata <profile> add <field_name> <form_name> [flags]
+rcl metadata <profile> edit <field_name> [flags]
+rcl metadata <profile> remove <field_name> [--yes]
+```
+
+You can also ask for help at any level of the command tree, such as `rcl setup demo --help`, `rcl metadata demo --help`, or `rcl metadata demo list --help`.
+
+At the root level, `rcl --help` now highlights all top-level entry points explicitly: `setup`, `metadata`, `profiles`, and `sync`, each expecting command-first usage.
+
+Available today:
+
+- `metadata pull` exports project metadata to a timestamped file named `<profile>_metadata_<timestamp>.csv`, then prints the saved file name and total field count
+- `metadata list` prints a read-only table of `field_name`, `form_name`, `field_type`, and `field_label`
+- `metadata list --form demographics` limits the table to one REDCap form
+- `metadata list --field age` limits the table to one REDCap field
+- `metadata list` forwards repeated `--form` and `--field` filters directly to the REDCap metadata export API instead of filtering after export
+- `metadata add age demographics [flags]` exports metadata, validates that the field is new, inserts the row after the last existing field in the same form when that form already exists (otherwise appending it), previews the generated row, confirms unless `--yes` is present, and re-imports the updated data dictionary
+- `metadata edit age [flags]` exports metadata, validates that the field exists, builds a patch from only the flags you pass, previews only the changed values, confirms unless `--yes` is present, and re-imports the updated data dictionary
+- `metadata remove age [--yes]` exports metadata, validates that the field exists, previews the exact row that will be deleted, confirms unless `--yes` is present, removes the row, and re-imports the updated data dictionary
+
+`metadata add` uses sensible defaults when flags are omitted: a generated title-cased label from the field name and the REDCap `text` field type. `metadata edit` updates only the columns you specify, so `rcl metadata demo edit age --field-label "Participant Age"` leaves all other metadata columns untouched. Additional metadata columns can be passed as CLI flags such as `--field-label "Participant Age"`, `--field-type radio`, or `--required-field`. Standalone flags without a value are imported as `"y"`. When `--field-type` is present during editing, the CLI validates the new type and prints a warning in the preview because REDCap field type changes can require follow-up metadata adjustments. For v1, metadata validation stays intentionally light: the CLI checks profile/token presence, verifies whether a field should exist or be missing, validates allowed field types, and requires non-empty `select_choices_or_calculations` values for basic choice field types (`radio`, `dropdown`, and `checkbox`). It does not yet deeply validate branching logic syntax, advanced REDCap metadata dependencies, or record/data safety concerns. `metadata remove` follows the same safe export-preview-confirm-import flow, but deletes exactly one row by `field_name`.
+
+
+### Profiles command
+
+Use `rcl profiles` to list all saved profile names and their configured REDCap API URLs:
+
+```sh
+rcl profiles
+```
+
+### Sync command
+
+The metadata sync workflow is a top-level command:
+
+```sh
+rcl sync <source_profile> <target_profile> [--yes] [--dry-run] [--backup-file path]
+```
+
+Use `sync` when you want to compare full metadata exports between two saved profiles and optionally import the source metadata into the target project after review.
+
+Available today:
+
+- `sync <source_profile> <target_profile> [--yes]` exports metadata from both profiles, derives source-only and target-only row sets with paired DataFrame-based all-column anti-joins for review, and then optionally imports the source profile metadata into the target profile
+- `--dry-run` previews differences but never imports metadata
+- `--backup-file path` exports the target metadata CSV before import to support rollback/audit workflows
+
+Internally, `redcaplite.metadata_ops.transform` and `redcaplite.metadata_ops.validate` now provide the reusable add/edit/remove helpers for metadata write workflows, including CLI flag-to-row conversion, field-type validation, light choice-field validation, default label generation, and DataFrame-based append/update/remove helpers.
+
+The preview/output layer is also centralized for reuse: `redcaplite.cli.output` now exposes consistent `print_error`, `print_success`, `print_preview`, and `print_table` helpers, while `redcaplite.cli.prompts` provides `prompt`, `prompt_secret`, and `confirm` wrappers for interactive CLI input.
 
 ## Detailed Usage
 
@@ -197,6 +299,31 @@ In this example, the `dtype` dictionary passed within `pd_read_csv_kwargs` instr
 This feature is particularly useful for maintaining data consistency, especially for columns that might contain leading zeros or mixed alphanumeric characters but could be misinterpreted as numeric.
 
 We hope this new feature helps you to work more efficiently and effectively with your REDCap data!
+
+### Advanced: Saving Export Output with `output_file`
+
+Export-style APIs such as `export_records()`, `get_report()`, `get_metadata()`, and `get_project_xml()` also accept an `output_file` parameter. When provided, `redcaplite` saves the raw API response to that path and still returns the usual parsed result in memory.
+
+```python
+records = client.export_records(
+    format='csv',
+    output_file='exports/records.csv',
+)
+
+report = client.get_report(
+    report_id=123,
+    format='json',
+    output_file='exports/report.json',
+)
+
+project_xml = client.get_project_xml(
+    output_file='exports/project.xml',
+)
+```
+
+For CSV exports, the file contains the original CSV returned by REDCap while the method still returns a `pandas.DataFrame`. For JSON and XML/text-style exports, the saved file contains the raw response body.
+
+This is useful when you want both the normal return value for code and a copy of the exported payload on disk.
 
 ## Contributing
 
