@@ -9,7 +9,6 @@ from typing import List, Optional, Dict, Any, Union, Literal, Iterable, Mapping
 from datetime import datetime
 import os
 import pandas as pd
-import requests
 
 
 PathLike = Union[str, os.PathLike[str]]
@@ -36,7 +35,7 @@ class RedcapClient(Client):
     A client for interacting with the REDCap API.
     """
 
-    def __init__(self, url: str, token: str, *, timeout: TimeoutType = 60.0, verify: Union[bool, str] = True, session: Optional[requests.Session] = None) -> None:
+    def __init__(self, url: str, token: str, *, timeout: TimeoutType = 60.0) -> None:
         """
         Initialize the RedcapClient.
 
@@ -44,7 +43,7 @@ class RedcapClient(Client):
             url (str): The URL of the REDCap API.
             token (str): The API token for authentication.
         """
-        super().__init__(url, token, timeout=timeout, verify=verify, session=session)
+        super().__init__(url, token, timeout=timeout)
 
     # arms
     def get_arms(self, arms: Optional[Iterable[int | str]] = None, format: ExportFormat = "json", pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None) -> Union[List[Dict[str, Any]], pd.DataFrame]:

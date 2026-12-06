@@ -23,26 +23,10 @@ class Client:
         token: str,
         *,
         timeout: TimeoutType = 60.0,
-        verify: Union[bool, str] = True,
-        session: Optional[requests.Session] = None,
     ) -> None:
         self.url = url
         self.token = token
         self.timeout = timeout
-        self.verify = verify
-        self._owns_session = session is None
-        self.session = session if session is not None else requests.Session()
-
-    def close(self) -> None:
-        """Close the underlying HTTP session if owned by this client."""
-        if self._owns_session:
-            self.session.close()
-
-    def __enter__(self) -> Client:
-        return self
-
-    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
-        self.close()
 
     def post(
         self,
@@ -102,19 +86,19 @@ class Client:
     ) -> requests.Response:
         if file_path is not None:
             with open(file_path, "rb") as file_obj:
-                response = self.session.post(
+                response = requests.post(
                     self.url,
                     data=payload,
                     files={"file": file_obj},
                     timeout=self.timeout,
-                    verify=self.verify,
+                    verify=True,
                 )
         else:
-            response = self.session.post(
+            response = requests.post(
                 self.url,
                 data=payload,
                 timeout=self.timeout,
-                verify=self.verify,
+                verify=True,
             )
 
         logger.debug("HTTP Status: %s", response.status_code)

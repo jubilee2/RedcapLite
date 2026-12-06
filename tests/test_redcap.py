@@ -5,7 +5,6 @@ import pandas as pd
 import numpy as np
 from pandas.testing import assert_frame_equal
 import json
-import requests
 
 
 @pytest.fixture
@@ -39,7 +38,7 @@ def mock_redcap_client_post(
         expected_requests_files=None
 ):
     """Mock RedcapClient post method"""
-    with patch.object(client.session, 'post', return_value=mock_response) as mock_post:
+    with patch('requests.post', return_value=mock_response) as mock_post:
         response = getattr(client, method)(**method_kwargs)
         if expected_df is not None:
             assert_frame_equal(response, expected_df)
@@ -204,7 +203,7 @@ def test_redcap_client_get_file(client):
     """Test RedcapClient get_file method"""
     mock_response = mock_response_factory()
     mock_response.content = b'Hello, world!'
-    with patch.object(client.session, 'post', return_value=mock_response) as mock_post:
+    with patch('requests.post', return_value=mock_response) as mock_post:
         with patch('builtins.open', new=mock_open()) as mock_file:
             response = client.get_file(record='2', field='pdf')
             assert response == b'Hello, world!'
@@ -220,7 +219,7 @@ def test_redcap_client_get_file(client):
 def test_redcap_client_import_file(client):
     """Test RedcapClient import_file method"""
     mock_response = mock_response_factory(return_text='')
-    with patch.object(client.session, 'post', return_value=mock_response) as mock_post:
+    with patch('requests.post', return_value=mock_response) as mock_post:
         with patch('builtins.open', new=mock_open()) as mock_file:
             response = client.import_file('file.txt', record='2', field='pdf')
             assert response is None
@@ -268,7 +267,7 @@ def test_redcap_client_export_file_repository(client):
     """Test RedcapClient export_file_repository method"""
     mock_response = mock_response_factory()
     mock_response.content = b'Hello, world!'
-    with patch.object(client.session, 'post', return_value=mock_response) as mock_post:
+    with patch('requests.post', return_value=mock_response) as mock_post:
         with patch('builtins.open', new=mock_open()) as mock_file:
             response = client.export_file_repository(doc_id='5')
             assert response == b'Hello, world!'
@@ -284,7 +283,7 @@ def test_redcap_client_export_file_repository(client):
 def test_redcap_client_import_file_repository(client):
     """Test RedcapClient import_file_repository method"""
     mock_response = mock_response_factory(return_text='')
-    with patch.object(client.session, 'post', return_value=mock_response) as mock_post:
+    with patch('requests.post', return_value=mock_response) as mock_post:
         with patch('builtins.open', new=mock_open()) as mock_file:
             response = client.import_file_repository(
                 'file.txt', folder_id='24')
@@ -325,7 +324,7 @@ def test_redcap_client_export_pdf(client):
     """Test RedcapClient export_pdf method"""
     mock_response = mock_response_factory()
     mock_response.content = b'Hello, world!'
-    with patch.object(client.session, 'post', return_value=mock_response) as mock_post:
+    with patch('requests.post', return_value=mock_response) as mock_post:
         with patch('builtins.open', new=mock_open()) as mock_file:
             response = client.export_pdf()
             assert response == b'Hello, world!'
@@ -771,22 +770,18 @@ def test_redcap_client_import_user_role_mappings(client):
     )
 
 
-# v3 Features: Session lifecycle, output_file, empty CSV schemas, delimiter/decimal, returnContent
+# v3 Features: timeout, output_file, empty CSV schemas, delimiter/decimal, returnContent
 
 
-def test_v3_session_context_manager_and_api_exception():
+def test_v3_timeout_and_api_exception():
     assert issubclass(APIException, Exception)
-    ext_session = requests.Session()
-    with RedcapClient('https://example.com', 'token', timeout=15.0, verify=False, session=ext_session) as c:
-        assert c.timeout == 15.0
-        assert c.verify is False
-        assert c.session is ext_session
-    ext_session.close()
+    c = RedcapClient('https://example.com', 'token', timeout=15.0)
+    assert c.timeout == 15.0
 
 
 def test_v3_output_file_and_empty_csv_schemas(client, tmp_path):
     empty_resp = mock_response_factory(return_text='')
-    with patch.object(client.session, 'post', return_value=empty_resp):
+    with patch('requests.post', return_value=empty_resp):
         arms_df = client.get_arms(format='csv')
         assert list(arms_df.columns) == ['arm_num', 'name']
         assert len(arms_df) == 0
@@ -794,7 +789,7 @@ def test_v3_output_file_and_empty_csv_schemas(client, tmp_path):
     bin_resp = mock_response_factory(return_text='')
     bin_resp.content = b'%PDF-1.4'
     bin_resp.headers = {'Content-Type': 'application/pdf; name="consent.pdf"'}
-    with patch.object(client.session, 'post', return_value=bin_resp):
+    with patch('requests.post', return_value=bin_resp):
         data = client.get_file(record='1', field='doc', output_file=tmp_path)
         assert data == b'%PDF-1.4'
         assert (tmp_path / 'consent.pdf').read_bytes() == b'%PDF-1.4'
@@ -803,24 +798,24 @@ def test_v3_output_file_and_empty_csv_schemas(client, tmp_path):
 def test_v3_export_and_import_records_enhancements(client, tmp_path):
     csv_out = tmp_path / 'records.csv'
     semi_resp = mock_response_factory(return_text='record_id;weight\n101;72,5\n')
-    with patch.object(client.session, 'post', return_value=semi_resp):
+    with patch('requests.post', return_value=semi_resp):
         df = client.export_records(csvDelimiter=';', decimalCharacter=',', output_file=csv_out)
         assert df.loc[0, 'weight'] == 72.5
         assert csv_out.read_text(encoding='utf-8') == 'record_id;weight\n101;72,5\n'
 
     single_col_resp = mock_response_factory(return_text='record_id\n')
-    with patch.object(client.session, 'post', return_value=single_col_resp):
+    with patch('requests.post', return_value=single_col_resp):
         empty_df = client.export_records(fields=['record_id'])
         assert isinstance(empty_df, pd.DataFrame)
         assert list(empty_df.columns) == ['record_id']
         assert empty_df.empty
 
     in_df = pd.DataFrame([{'record_id': '1', 'age': 30}])
-    with patch.object(client.session, 'post', return_value=mock_response_factory(return_text='id\n101,1\n')):
+    with patch('requests.post', return_value=mock_response_factory(return_text='id\n101,1\n')):
         assert client.import_records(in_df, returnContent='auto_ids') == ['101,1']
-    with patch.object(client.session, 'post', return_value=mock_response_factory(return_text='{"count": 1}')):
+    with patch('requests.post', return_value=mock_response_factory(return_text='{"count": 1}')):
         assert client.import_records(in_df, returnContent='count') == 1
-    with patch.object(client.session, 'post', return_value=mock_response_factory(return_text='')):
+    with patch('requests.post', return_value=mock_response_factory(return_text='')):
         assert client.import_records(in_df, returnContent='nothing') is None
-    with patch.object(client.session, 'post', return_value=mock_response_factory(return_text='{"success": true}')):
+    with patch('requests.post', return_value=mock_response_factory(return_text='{"success": true}')):
         assert client.import_records(in_df, backgroundProcess=True) == {'success': True}

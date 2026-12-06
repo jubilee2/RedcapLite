@@ -13,7 +13,7 @@ The format is based on Keep a Changelog, with entries listed in reverse chronolo
 ### Added
 - Introduced declarative `APIRequest(payload, response_type, empty_columns)` specifications in `redcaplite.api` to decouple REDCap request `format` parameters from HTTP response parsing.
 - Upgraded `@field_to_index`, `@optional_field`, `@require_field`, and `@json_data_formatter` (`@data_formatter`) decorators in `redcaplite.api` to preserve exact function signatures and static types (`ParamSpec`) while supporting both `APIRequest` and `dict` payloads.
-- Added `requests.Session` connection pooling, context manager support (`with RedcapClient(...) as client:`), configurable `timeout` (default `60.0s`), and `verify` options on `Client` and `RedcapClient`.
+- Added configurable `timeout` (default `60.0s`) on `Client` and `RedcapClient`.
 - Added optional `output_file` raw persistence across all text, JSON, CSV, XML, and binary download endpoints (`get_file`, `export_pdf`, `export_file_repository`).
 - Added centralized `CSV_EMPTY_SCHEMAS` so empty CSV responses on fixed-schema endpoints (`get_arms`, `get_dags`, `get_events`, `get_field_names`, `get_instruments`, `get_form_event_mappings`, `get_logs`, `get_metadata`, `get_repeating_forms_events`, `get_participant_list`, `get_users`, `get_user_roles`, `get_user_role_mappings`, `list_file_repository`) return zero-row `DataFrame`s with expected columns.
 - Added unified `DataFrame`, `list[dict]`, `dict`, and `str` payload serialization across all `import_*` methods.
