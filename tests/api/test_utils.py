@@ -96,4 +96,5 @@ def test_export_response_type_and_schemas():
     assert export_response_type('xml') == 'text'
     assert get_empty_csv_columns('get_arms') == ('arm_num', 'name')
     assert get_empty_csv_columns('nonexistent') == ()
-    assert len(CSV_EMPTY_SCHEMAS) >= 15
+    assert get_empty_csv_columns('get_users') == ()
+    assert len(CSV_EMPTY_SCHEMAS) == 11

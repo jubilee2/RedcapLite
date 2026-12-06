@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from typing import Optional
-from .schemas import get_empty_csv_columns
 from .utils import APIRequest, ExportFormat, export_response_type, optional_field, require_field
 
 
@@ -30,7 +29,7 @@ def list_file_repository(folder_id: Optional[int | str] = None, format: ExportFo
         'content': 'fileRepository',
         'action': 'list',
     }
-    return APIRequest(new_data, export_response_type(format), get_empty_csv_columns('list_file_repository'))
+    return APIRequest(new_data, export_response_type(format))
 
 
 @require_field('doc_id')
