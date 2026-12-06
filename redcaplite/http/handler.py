@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from .error import APIException
 from email.message import Message
+from email.utils import collapse_rfc2231_value
 import os
 import io
 import json
@@ -70,11 +71,9 @@ def _parse_header_param(raw_header: str, header_name: str, param_name: str) -> O
     msg = Message()
     msg[header_name] = raw_header
     param = msg.get_param(param_name, header=header_name)
-    if isinstance(param, tuple):
-        param = param[-1]
-    if not isinstance(param, str):
+    if not param:
         return None
-    clean_name = Path(param.strip().strip('"')).name
+    clean_name = Path(collapse_rfc2231_value(param).strip().strip('"')).name
     return clean_name if clean_name and clean_name not in {'.', '..'} else None
 
 

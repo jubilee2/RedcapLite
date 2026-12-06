@@ -34,5 +34,5 @@ The format is based on Keep a Changelog, with entries listed in reverse chronolo
 - Fixed single-column, zero-row CSV exports (e.g., `"record_id\n"`) returning a raw string instead of an empty `DataFrame`.
 - Fixed `export_records` and `get_report` not forwarding `csvDelimiter` and `decimalCharacter` to `pandas.read_csv`.
 - Fixed `create_project` and `generate_next_record_name` attempting `response.json()` on unquoted hex tokens or string record IDs, and fixed `delete_file` / `delete_file_repository` / `rename_record` failing on empty 200 OK bodies.
-- Fixed non-JSON (XML, plain-text, and HTML) error handling in `check_response`, and fixed filename `=` parsing and path traversal sanitization in header filename extraction.
+- Fixed non-JSON (XML, plain-text, and HTML) error handling in `check_response`, and fixed filename `=` parsing, RFC 2231 (`filename*=UTF-8''...`) decoding, and path traversal sanitization in header filename extraction.
 - Replaced all mutable default arguments (`[]`, `{}`) across `RedcapClient` with `None`.
