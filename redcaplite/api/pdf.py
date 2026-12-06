@@ -1,10 +1,15 @@
 from __future__ import annotations
 
 from typing import Optional
+from .utils import APIRequest, optional_field
 
-from .utils import APIRequest, build_payload
 
-
+@optional_field('record')
+@optional_field('event')
+@optional_field('instrument')
+@optional_field('repeat_instance')
+@optional_field('allRecords')
+@optional_field('compactDisplay')
 def export_pdf(
     record: Optional[str | int] = None,
     event: Optional[str] = None,
@@ -13,17 +18,7 @@ def export_pdf(
     allRecords: Optional[bool] = None,
     compactDisplay: Optional[bool] = None,
 ) -> APIRequest:
-    return APIRequest(
-        payload=build_payload(
-            {"content": "pdf"},
-            optional={
-                "record": record,
-                "event": event,
-                "instrument": instrument,
-                "repeat_instance": repeat_instance,
-                "allRecords": allRecords,
-                "compactDisplay": compactDisplay,
-            },
-        ),
-        response_type="bytes",
-    )
+    new_data = {
+        'content': 'pdf'
+    }
+    return APIRequest(new_data, 'bytes')

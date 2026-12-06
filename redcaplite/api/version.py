@@ -1,10 +1,8 @@
-from __future__ import annotations
-
-from .utils import APIRequest, build_payload
+from .utils import APIRequest
 
 
 def get_version() -> APIRequest:
-    return APIRequest(
-        payload=build_payload({"content": "version"}),
-        response_type="text",
-    )
+    new_data = {
+        'content': 'version'
+    }
+    return APIRequest(new_data, 'text')

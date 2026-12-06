@@ -2,50 +2,44 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from typing import Any
-
 from .schemas import get_empty_csv_columns
 from .utils import (
-    APIRequest,
-    ExportFormat,
-    ImportFormat,
-    build_payload,
-    export_response_type,
-    field_to_index,
+    APIRequest, ExportFormat, ImportFormat, export_response_type,
+    json_data_formatter, field_to_index, optional_field, require_field,
 )
 
 
-def get_dags(format: ExportFormat = "json") -> APIRequest:
-    return APIRequest(
-        payload=build_payload({"content": "dag", "format": format}),
-        response_type=export_response_type(format),
-        empty_columns=get_empty_csv_columns("get_dags"),
-    )
+@optional_field('format', 'json')
+def get_dags(format: ExportFormat = 'json') -> APIRequest:
+    new_data = {
+        'content': 'dag',
+    }
+    return APIRequest(new_data, export_response_type(format), get_empty_csv_columns('get_dags'))
 
 
-def import_dags(data: Any, format: ImportFormat = "json") -> APIRequest:
-    return APIRequest(
-        payload=build_payload(
-            {"content": "dag", "action": "import"},
-            data=data,
-            default_data_format=format,
-        ),
-        response_type="count",
-    )
+@json_data_formatter
+def import_dags(data: Any, format: ImportFormat = 'json') -> APIRequest:
+    new_data = {
+        'content': 'dag',
+        'action': 'import',
+    }
+    return APIRequest(new_data, 'count')
 
 
-@field_to_index("dags", required=True)
+@field_to_index('dags', True)
 def delete_dags(dags: Iterable[str]) -> APIRequest:
-    return APIRequest(
-        payload=build_payload({"content": "dag", "action": "delete", "format": "json"}),
-        response_type="count",
-    )
+    new_data = {
+        'content': 'dag',
+        'action': 'delete',
+        'format': 'json'
+    }
+    return APIRequest(new_data, 'count')
 
 
+@require_field('dag')
 def switch_dag(dag: str) -> APIRequest:
-    return APIRequest(
-        payload=build_payload(
-            {"content": "dag", "action": "switch"},
-            required={"dag": dag},
-        ),
-        response_type="empty",
-    )
+    new_data = {
+        'content': 'dag',
+        'action': 'switch',
+    }
+    return APIRequest(new_data, 'empty')

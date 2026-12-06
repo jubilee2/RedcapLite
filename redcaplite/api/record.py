@@ -3,47 +3,51 @@ from __future__ import annotations
 from collections.abc import Iterable
 from datetime import datetime
 from typing import Any, Literal, Optional
-
 from .utils import (
-    APIRequest,
-    ResponseType,
-    build_payload,
-    export_response_type,
-    field_to_index,
+    APIRequest, ResponseType, data_formatter, export_response_type, field_to_index, optional_field, require_field
 )
 
-RecordExportFormat = Literal["json", "csv", "xml", "odm"]
-RecordImportFormat = Literal["json", "csv", "xml", "odm"]
-RecordType = Literal["flat", "eav"]
-ReturnContent = Literal["count", "ids", "auto_ids", "nothing"]
+RecordExportFormat = Literal['json', 'csv', 'xml', 'odm']
+RecordImportFormat = Literal['json', 'csv', 'xml', 'odm']
+RecordType = Literal['flat', 'eav']
+ReturnContent = Literal['count', 'ids', 'auto_ids', 'nothing']
 
 
-def _import_records_response_type(
-    return_content: ReturnContent,
-    background_flag: Optional[int],
-) -> ResponseType:
-    if background_flag == 1:
-        return "background"
-    if return_content == "count":
-        return "count"
-    if return_content in ("ids", "auto_ids"):
-        return "ids"
-    return "empty"
+def _import_response_type(return_content: ReturnContent, bg_flag: Optional[int]) -> ResponseType:
+    if bg_flag == 1:
+        return 'background'
+    if return_content == 'count':
+        return 'count'
+    if return_content in ('ids', 'auto_ids'):
+        return 'ids'
+    return 'empty'
 
 
-@field_to_index("records")
-@field_to_index("fields")
-@field_to_index("forms")
-@field_to_index("events")
+@optional_field('format', 'csv')
+@field_to_index('records')
+@field_to_index('fields')
+@field_to_index('forms')
+@field_to_index('events')
+@optional_field('rawOrLabel')
+@optional_field('rawOrLabelHeaders')
+@optional_field('exportCheckboxLabel')
+@optional_field('exportSurveyFields')
+@optional_field('exportDataAccessGroups')
+@optional_field('filterLogic')
+@optional_field('dateRangeBegin')
+@optional_field('dateRangeEnd')
+@optional_field('csvDelimiter')
+@optional_field('decimalCharacter')
+@optional_field('exportBlankForGrayFormStatus')
 def export_records(
-    format: RecordExportFormat = "csv",
-    type: RecordType = "flat",
+    format: RecordExportFormat = 'csv',
+    type: RecordType = 'flat',
     records: Optional[Iterable[str | int]] = None,
     fields: Optional[Iterable[str]] = None,
     forms: Optional[Iterable[str]] = None,
     events: Optional[Iterable[str]] = None,
-    rawOrLabel: Optional[Literal["raw", "label"]] = "raw",
-    rawOrLabelHeaders: Optional[Literal["raw", "label"]] = None,
+    rawOrLabel: Optional[Literal['raw', 'label']] = 'raw',
+    rawOrLabelHeaders: Optional[Literal['raw', 'label']] = None,
     exportCheckboxLabel: Optional[bool] = None,
     exportSurveyFields: Optional[bool] = None,
     exportDataAccessGroups: Optional[bool] = None,
@@ -54,70 +58,48 @@ def export_records(
     decimalCharacter: Optional[str] = None,
     exportBlankForGrayFormStatus: Optional[bool] = None,
 ) -> APIRequest:
-    return APIRequest(
-        payload=build_payload(
-            {
-                "content": "record",
-                "action": "export",
-                "type": type,
-                "format": format,
-            },
-            optional={
-                "rawOrLabel": rawOrLabel,
-                "rawOrLabelHeaders": rawOrLabelHeaders,
-                "exportCheckboxLabel": exportCheckboxLabel,
-                "exportSurveyFields": exportSurveyFields,
-                "exportDataAccessGroups": exportDataAccessGroups,
-                "filterLogic": filterLogic,
-                "dateRangeBegin": dateRangeBegin,
-                "dateRangeEnd": dateRangeEnd,
-                "csvDelimiter": csvDelimiter,
-                "decimalCharacter": decimalCharacter,
-                "exportBlankForGrayFormStatus": exportBlankForGrayFormStatus,
-            },
-        ),
-        response_type=export_response_type(format),
-    )
+    new_data = {
+        'content': 'record',
+        'action': 'export',
+        'type': type,
+    }
+    return APIRequest(new_data, export_response_type(format))
 
 
+@data_formatter
+@optional_field('overwriteBehavior', 'normal')
+@optional_field('forceAutoNumber', 'false')
+@optional_field('dateFormat')
+@optional_field('csvDelimiter')
+@optional_field('returnContent', 'ids')
 def import_records(
     data: Any,
-    format: RecordImportFormat = "csv",
-    type: RecordType = "flat",
-    overwriteBehavior: Literal["normal", "overwrite"] = "normal",
+    format: RecordImportFormat = 'csv',
+    type: RecordType = 'flat',
+    overwriteBehavior: Literal['normal', 'overwrite'] = 'normal',
     forceAutoNumber: bool = False,
     backgroundProcess: Optional[bool | Literal[0, 1]] = None,
-    dateFormat: Optional[Literal["MDY", "DMY", "YMD"]] = None,
+    dateFormat: Optional[Literal['MDY', 'DMY', 'YMD']] = None,
     csvDelimiter: Optional[str] = None,
-    returnContent: ReturnContent = "ids",
+    returnContent: ReturnContent = 'ids',
 ) -> APIRequest:
-    bg_flag: Optional[int] = None
-    if backgroundProcess is not None:
-        bg_flag = 1 if backgroundProcess else 0
-    return APIRequest(
-        payload=build_payload(
-            {
-                "content": "record",
-                "action": "import",
-                "type": type,
-                "overwriteBehavior": overwriteBehavior,
-                "forceAutoNumber": forceAutoNumber,
-                "returnContent": returnContent,
-            },
-            optional={
-                "backgroundProcess": bg_flag,
-                "dateFormat": dateFormat,
-                "csvDelimiter": csvDelimiter,
-            },
-            data=data,
-            default_data_format=format,
-            csv_delimiter=csvDelimiter,
-        ),
-        response_type=_import_records_response_type(returnContent, bg_flag),
-    )
+    bg_flag = None if backgroundProcess is None else (1 if backgroundProcess else 0)
+    new_data: dict[str, Any] = {
+        'content': 'record',
+        'action': 'import',
+        'type': type,
+    }
+    if bg_flag is not None:
+        new_data['backgroundProcess'] = bg_flag
+    return APIRequest(new_data, _import_response_type(returnContent, bg_flag))
 
 
-@field_to_index("records", required=True)
+@field_to_index('records', True)
+@optional_field('arm')
+@optional_field('instrument')
+@optional_field('event')
+@optional_field('repeat_instance')
+@optional_field('delete_logging')
 def delete_records(
     records: Iterable[str | int],
     arm: Optional[int | str] = None,
@@ -126,38 +108,31 @@ def delete_records(
     repeat_instance: Optional[int] = None,
     delete_logging: Optional[int | str] = None,
 ) -> APIRequest:
-    return APIRequest(
-        payload=build_payload(
-            {"content": "record", "action": "delete", "format": "json"},
-            optional={
-                "arm": arm,
-                "instrument": instrument,
-                "event": event,
-                "repeat_instance": repeat_instance,
-                "delete_logging": delete_logging,
-            },
-        ),
-        response_type="count",
-    )
+    new_data = {
+        'content': 'record',
+        'action': 'delete',
+        'format': 'json'
+    }
+    return APIRequest(new_data, 'count')
 
 
+@require_field('record')
+@require_field('new_record_name')
+@optional_field('arm')
 def rename_record(
     record: str | int,
     new_record_name: str | int,
     arm: Optional[int | str] = None,
 ) -> APIRequest:
-    return APIRequest(
-        payload=build_payload(
-            {"content": "record", "action": "rename"},
-            required={"record": record, "new_record_name": new_record_name},
-            optional={"arm": arm},
-        ),
-        response_type="empty",
-    )
+    new_data = {
+        'content': 'record',
+        'action': 'rename',
+    }
+    return APIRequest(new_data, 'empty')
 
 
 def generate_next_record_name() -> APIRequest:
-    return APIRequest(
-        payload=build_payload({"content": "generateNextRecordName"}),
-        response_type="text",
-    )
+    new_data = {
+        'content': 'generateNextRecordName',
+    }
+    return APIRequest(new_data, 'text')

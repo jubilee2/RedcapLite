@@ -1,12 +1,10 @@
-from __future__ import annotations
-
 from .schemas import get_empty_csv_columns
-from .utils import APIRequest, ExportFormat, build_payload, export_response_type
+from .utils import APIRequest, ExportFormat, export_response_type, optional_field
 
 
-def get_instruments(format: ExportFormat = "json") -> APIRequest:
-    return APIRequest(
-        payload=build_payload({"content": "instrument", "format": format}),
-        response_type=export_response_type(format),
-        empty_columns=get_empty_csv_columns("get_instruments"),
-    )
+@optional_field('format', 'json')
+def get_instruments(format: ExportFormat = 'json') -> APIRequest:
+    new_data = {
+        'content': 'instrument',
+    }
+    return APIRequest(new_data, export_response_type(format), get_empty_csv_columns('get_instruments'))
