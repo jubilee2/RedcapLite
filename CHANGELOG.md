@@ -25,6 +25,7 @@ The format is based on Keep a Changelog, with entries listed in reverse chronolo
 - Standardized count-returning `import_*` and `delete_*` methods to consistently return `int` regardless of whether input data is a `DataFrame` or JSON structure.
 - Replaced unconditional `print('HTTP Status: ...')` stdout output with `logging.getLogger(__name__).debug(...)`.
 - Prevented in-place mutation of caller payload dictionaries when attaching `token` and `returnFormat`.
+- Excluded `tests/integration` (live REDCap server tests) from the default `pytest` run via `norecursedirs`; run them explicitly with `REDCAP_API_URL=... REDCAP_API_TOKEN=... pytest tests/integration`.
 
 ### Removed
 - Removed the unused legacy HTTP handler decorators from `redcaplite.http` (`response_error_handler`, `csv_handler`, `json_handler`, `text_handler`, `file_download_handler`, `file_upload_handler`); `Client` now uses `check_response`, `parse_response`, and `write_output_file`.
