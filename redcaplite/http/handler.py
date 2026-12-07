@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any, List, Mapping, Optional, Sequence, Union
 import pandas as pd
 import requests
-from redcaplite.api.utils import ResponseType
+from .request import ResponseType
 
 _STATUS_DEFAULT_MESSAGES = {
     401: "Unauthorized: API token was missing or incorrect.",

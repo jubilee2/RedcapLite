@@ -1,27 +1,16 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
 from datetime import date, datetime
 import functools
 import json
 from typing import Any, Callable, Dict, Literal, Optional, Tuple
 import pandas as pd
 
-ResponseType = Literal['json', 'csv', 'text', 'count', 'ids', 'empty', 'bytes', 'background']
+from redcaplite.http.request import APIRequest, ResponseType  # noqa: F401
+
 ExportFormat = Literal['json', 'csv']
 ImportFormat = Literal['json', 'csv']
-
-
-@dataclass
-class APIRequest:
-    payload: Dict[str, Any]
-    response_type: ResponseType
-    empty_columns: Tuple[str, ...] = ()
-
-    def merge_payload(self, extra: Mapping[str, Any]) -> APIRequest:
-        self.payload.update(extra)
-        return self
 
 
 EndpointBuilder = Callable[[Mapping[str, Any]], APIRequest]

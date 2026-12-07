@@ -6,7 +6,7 @@ from typing import Any, Dict, Mapping, Optional, Tuple, Union
 
 import requests
 
-from redcaplite.api.utils import APIRequest
+from .request import APIRequest
 from .handler import check_response, parse_response, write_output_file
 
 logger = logging.getLogger(__name__)
