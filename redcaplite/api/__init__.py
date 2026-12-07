@@ -19,6 +19,6 @@ from .survey import get_survey_link, get_participant_list, get_survey_queue_link
 from .user import get_users, import_users, delete_users  # noqa: F401
 from .user_role import get_user_roles, import_user_roles, delete_user_roles  # noqa: F401
 from .user_role_mapping import get_user_role_mappings, import_user_role_mappings  # noqa: F401
-from .record import RecordExportFormat, RecordImportFormat, RecordType, ReturnContent  # noqa: F401
+from .record import RecordType, ReturnContent  # noqa: F401
 from .schemas import CSV_EMPTY_SCHEMAS, get_empty_csv_columns  # noqa: F401
 from .utils import APIRequest, ExportFormat, ImportFormat, ResponseType, data_formatter, json_data_formatter, field_to_index, optional_field, require_field  # noqa: F401

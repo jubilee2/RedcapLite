@@ -3,8 +3,6 @@ from __future__ import annotations
 from typing import Any, Literal, Optional
 from .utils import APIRequest, ResponseType, data_formatter, field_to_index, optional_field, require_field
 
-RecordExportFormat = Literal['json', 'csv', 'xml', 'odm']
-RecordImportFormat = Literal['json', 'csv', 'xml', 'odm']
 RecordType = Literal['flat', 'eav']
 ReturnContent = Literal['count', 'ids', 'auto_ids', 'nothing']
 
@@ -36,13 +34,12 @@ def _import_response_type(return_content: str, bg_flag: Optional[int]) -> Respon
 @optional_field('decimalCharacter')
 @optional_field('exportBlankForGrayFormStatus')
 def export_records(data):
-    fmt = data.get('format') or 'csv'
     new_data = {
         'content': 'record',
         'action': 'export',
         'type': data.get('type') or 'flat',
     }
-    return APIRequest(new_data, 'text' if fmt in ('xml', 'odm') else 'csv' if fmt == 'csv' else 'json')
+    return APIRequest(new_data, data.get('format') or 'csv')
 
 
 @data_formatter

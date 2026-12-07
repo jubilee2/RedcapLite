@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from redcaplite import api
-from .api.record import RecordExportFormat, RecordImportFormat, RecordType, ReturnContent
+from .api.record import RecordType, ReturnContent
 from .api.utils import ExportFormat, ImportFormat
 from .http import Client
 from .http.client import TimeoutType
@@ -604,7 +604,7 @@ class RedcapClient(Client):
     # record
     def export_records(
         self,
-        format: RecordExportFormat = "csv",
+        format: ExportFormat = "csv",
         type: RecordType = "flat",
         records: Optional[Iterable[str | int]] = None,
         fields: Optional[Iterable[str]] = None,
@@ -659,7 +659,7 @@ class RedcapClient(Client):
     def import_records(
         self,
         data: ProjectDataType,
-        format: RecordImportFormat = "csv",
+        format: ImportFormat = "csv",
         type: RecordType = "flat",
         returnContent: ReturnContent = "ids",
         overwriteBehavior: Literal["normal", "overwrite"] = "normal",
