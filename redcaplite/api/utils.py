@@ -19,6 +19,15 @@ class APIRequest:
     response_type: ResponseType
     empty_columns: Tuple[str, ...] = ()
 
+    def merge_payload(self, extra: Mapping[str, Any]) -> APIRequest:
+        if not extra:
+            return self
+        return APIRequest(
+            payload={**self.payload, **extra},
+            response_type=self.response_type,
+            empty_columns=self.empty_columns,
+        )
+
 
 EndpointBuilder = Callable[[Mapping[str, Any]], APIRequest]
 
@@ -48,16 +57,6 @@ def serialize_data(
     return data, default_format
 
 
-def _merge_payload(result: APIRequest, extra: Mapping[str, Any]) -> APIRequest:
-    if not extra:
-        return result
-    return APIRequest(
-        payload={**result.payload, **extra},
-        response_type=result.response_type,
-        empty_columns=result.empty_columns,
-    )
-
-
 def data_formatter(func: EndpointBuilder) -> EndpointBuilder:
     @functools.wraps(func)
     def wrapper(data: Mapping[str, Any]) -> APIRequest:
@@ -69,7 +68,7 @@ def data_formatter(func: EndpointBuilder) -> EndpointBuilder:
             default_format=default_fmt,
             csv_delimiter=data.get('csvDelimiter'),
         )
-        return _merge_payload(result, {'data': serialized, 'format': resolved_fmt})
+        return result.merge_payload({'data': serialized, 'format': resolved_fmt})
 
     return wrapper
 
@@ -98,7 +97,7 @@ def field_to_index(field: str, required: bool = False) -> Callable[[EndpointBuil
         def wrapper(data: Mapping[str, Any]) -> APIRequest:
             indexed = _extract_indexed_entries(field, data.get(field), required=required)
             result = func(data)
-            return _merge_payload(result, indexed)
+            return result.merge_payload(indexed)
 
         return wrapper
 
@@ -115,7 +114,7 @@ def require_field(field: str) -> Callable[[EndpointBuilder], EndpointBuilder]:
             if val is None:
                 raise ValueError(f"Required parameter '{field}' must not be None.")
             result = func(data)
-            return _merge_payload(result, {field: serialize_value(val)})
+            return result.merge_payload({field: serialize_value(val)})
 
         return wrapper
 
@@ -131,7 +130,7 @@ def optional_field(field: str, default: Any = None) -> Callable[[EndpointBuilder
             result = func(data)
             if resolved is None:
                 return result
-            return _merge_payload(result, {field: serialize_value(resolved)})
+            return result.merge_payload({field: serialize_value(resolved)})
 
         return wrapper
 
