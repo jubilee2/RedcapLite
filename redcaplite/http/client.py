@@ -42,7 +42,7 @@ class Client:
             resolved_type = request.response_type
         else:
             fmt = request.payload.get("format")
-            resolved_type = "json" if fmt == "json" else ("csv" if fmt == "csv" else "text")
+            resolved_type = fmt if fmt in ('json', 'csv') else 'text'
 
         payload: Dict[str, Any] = dict(request.payload)
         payload["token"] = self.token
