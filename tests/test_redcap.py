@@ -44,11 +44,21 @@ def mock_redcap_client_post(
             assert response == expected_json
         if expected_text is not None:
             assert response == expected_text
-        mock_post.assert_called_once_with(
-            'https://example.com',
-            data=expected_requests_data,
-            files=expected_requests_files
-        )
+        if expected_requests_files is not None:
+            mock_post.assert_called_once_with(
+                'https://example.com',
+                data=expected_requests_data,
+                files=expected_requests_files,
+                timeout=60.0,
+                verify=True,
+            )
+        else:
+            mock_post.assert_called_once_with(
+                'https://example.com',
+                data=expected_requests_data,
+                timeout=60.0,
+                verify=True,
+            )
 
 
 def test_redcap_client_init(client):
@@ -187,7 +197,8 @@ def test_redcap_client_get_file(client):
                 'https://example.com',
                 data={'content': 'file', 'action': 'export', 'record': '2',
                       'field': 'pdf', 'returnFormat': 'json', 'token': 'token'},
-                files=None)
+                timeout=60.0,
+                verify=True)
             mock_file.assert_called_once_with('download.raw', 'wb')
             mock_file.return_value.write.assert_called_once_with(
                 b'Hello, world!')
@@ -205,7 +216,9 @@ def test_redcap_client_import_file(client):
                 'https://example.com',
                 data={'content': 'file', 'action': 'import', 'record': '2',
                       'field': 'pdf', 'returnFormat': 'json', 'token': 'token'},
-                files={'file': mock_file.return_value})
+                files={'file': mock_file.return_value},
+                timeout=60.0,
+                verify=True)
             mock_file.assert_called_once_with('file.txt', 'rb')
 
 
@@ -249,7 +262,8 @@ def test_redcap_client_export_file_repository(client):
                 'https://example.com',
                 data={'content': 'fileRepository', 'action': 'export',
                       'doc_id': '5', 'returnFormat': 'json', 'token': 'token'},
-                files=None)
+                timeout=60.0,
+                verify=True)
             mock_file.assert_called_once_with('download.raw', 'wb')
             mock_file.return_value.write.assert_called_once_with(
                 b'Hello, world!')
@@ -268,7 +282,9 @@ def test_redcap_client_import_file_repository(client):
                 'https://example.com',
                 data={'content': 'fileRepository', 'action': 'import',
                       'folder_id': '24', 'returnFormat': 'json', 'token': 'token'},
-                files={'file': mock_file.return_value})
+                files={'file': mock_file.return_value},
+                timeout=60.0,
+                verify=True)
             mock_file.assert_called_once_with('file.txt', 'rb')
 
 
@@ -306,7 +322,8 @@ def test_redcap_client_export_pdf(client):
                     'content': 'pdf',
                     'returnFormat': 'json',
                     'token': 'token'},
-                files=None)
+                timeout=60.0,
+                verify=True)
             mock_file.assert_called_once_with('download.raw', 'wb')
             mock_file.return_value.write.assert_called_once_with(
                 b'Hello, world!')
