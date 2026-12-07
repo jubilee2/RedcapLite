@@ -15,10 +15,18 @@ def test_get_events():
 
 
 def test_import_events():
-    data = {"data":
-            [{"event_name": "Event 1", "arm_num": 1, "day_offset": 1, "offset_min": 0, "offset_max": 0, "unique_event_name": "event_1_arm_1", "custom_event_label": None, "event_id": 304804},
-             {"event_name": "Event 2", "arm_num": 1, "day_offset": 2, "offset_min": 0, "offset_max": 0, "unique_event_name": "event_2_arm_1", "custom_event_label": None, "event_id": 340176}]
-            }
+    data = {
+        "data": [
+            {
+                "event_name": "Event 1", "arm_num": 1, "day_offset": 1, "offset_min": 0, "offset_max": 0,
+                "unique_event_name": "event_1_arm_1", "custom_event_label": None, "event_id": 304804,
+            },
+            {
+                "event_name": "Event 2", "arm_num": 1, "day_offset": 2, "offset_min": 0, "offset_max": 0,
+                "unique_event_name": "event_2_arm_1", "custom_event_label": None, "event_id": 340176,
+            },
+        ]
+    }
     expected_output = {
         'content': 'event',
         'action': 'import',

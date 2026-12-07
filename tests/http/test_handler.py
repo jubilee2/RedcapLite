@@ -43,7 +43,8 @@ def test_v3_error_filename_output_and_parsers(tmp_path):
 
     assert extract_download_filename({'content-type': 'application/pdf; name="a=1.pdf"'}) == 'a=1.pdf'
     assert extract_download_filename({'content-type': 'application/pdf; name="../../etc/passwd"'}) == 'passwd'
-    assert extract_download_filename({'content-disposition': "attachment; filename*=UTF-8''%E4%B8%AD%E6%96%87.pdf"}) == '中文.pdf'
+    rfc2231 = {'content-disposition': "attachment; filename*=UTF-8''%E4%B8%AD%E6%96%87.pdf"}
+    assert extract_download_filename(rfc2231) == '中文.pdf'
 
     bin_resp = Mock(status_code=200, content=b'%PDF', headers={'content-type': 'application/pdf; name="doc.pdf"'})
     saved = write_output_file(bin_resp, str(tmp_path) + '/', binary=True)

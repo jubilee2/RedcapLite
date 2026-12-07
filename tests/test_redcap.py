@@ -152,7 +152,8 @@ def test_redcap_client_import_user_dag_mappings(client):
         mock_response=mock_response_factory(return_text='1'),
         expected_json=1,
         expected_requests_data={'content': 'userDagMapping', 'action': 'import', 'format': 'json',
-                                'data': '[{"username": "foo", "redcap_data_access_group": ""}]', 'returnFormat': 'json', 'token': 'token'},
+                                'data': '[{"username": "foo", "redcap_data_access_group": ""}]',
+                                'returnFormat': 'json', 'token': 'token'},
     )
 
 
@@ -361,11 +362,13 @@ def test_redcap_client_get_form_event_mappings_with_kwargs(client):
 def test_redcap_client_import_form_event_mappings(client):
     """Test RedcapClient import_form_event_mappings method"""
     mock_redcap_client_post(
-        client, 'import_form_event_mappings', method_kwargs={'data': [{"arm_num": 2, "unique_event_name": "screen_arm_2", "form": "form_1"}]},
+        client, 'import_form_event_mappings',
+        method_kwargs={'data': [{"arm_num": 2, "unique_event_name": "screen_arm_2", "form": "form_1"}]},
         mock_response=mock_response_factory(return_text='1'),
         expected_json=1,
         expected_requests_data={'content': 'formEventMapping', 'action': 'import', 'format': 'json',
-                                'data': '[{"arm_num": 2, "unique_event_name": "screen_arm_2", "form": ''"form_1"}]', 'returnFormat': 'json', 'token': 'token'},
+                                'data': '[{"arm_num": 2, "unique_event_name": "screen_arm_2", "form": ''"form_1"}]',
+                                'returnFormat': 'json', 'token': 'token'},
     )
 
 
@@ -466,7 +469,8 @@ def test_redcap_client_create_project_with_kwargs(client):
         expected_json=None,
         expected_text='A' * 32,
         expected_requests_data={'content': 'project', 'format': 'json',
-                                'data': '{"project_title": "My New REDCap Project", "purpose": "0"}', 'returnFormat': 'json', 'token': 'token'},
+                                'data': '{"project_title": "My New REDCap Project", "purpose": "0"}',
+                                'returnFormat': 'json', 'token': 'token'},
     )
 
 
@@ -484,7 +488,8 @@ def test_redcap_client_get_project_xml(client):
     mock_redcap_client_post(
         client, 'get_project_xml',
         expected_json=None,
-        expected_requests_data={'content': 'project_xml', 'returnMetadataOnly': 'false', 'exportFiles': 'false', 'exportDataAccessGroups': 'false', 'exportSurveyFields': 'false',
+        expected_requests_data={'content': 'project_xml', 'returnMetadataOnly': 'false', 'exportFiles': 'false',
+                                'exportDataAccessGroups': 'false', 'exportSurveyFields': 'false',
                                 'format': 'xml', 'returnFormat': 'json', 'token': 'token'},
     )
 
@@ -494,7 +499,8 @@ def test_redcap_client_get_project_xml_with_kwargs(client):
     mock_redcap_client_post(
         client, 'get_project_xml', method_kwargs={'returnMetadataOnly': True},
         expected_json=None,
-        expected_requests_data={'content': 'project_xml', 'returnMetadataOnly': 'true', 'exportFiles': 'false', 'exportDataAccessGroups': 'false', 'exportSurveyFields': 'false',
+        expected_requests_data={'content': 'project_xml', 'returnMetadataOnly': 'true', 'exportFiles': 'false',
+                                'exportDataAccessGroups': 'false', 'exportSurveyFields': 'false',
                                 'format': 'xml', 'returnFormat': 'json', 'token': 'token'},
     )
 
@@ -534,8 +540,10 @@ def test_import_records_with_kwargs(client):
         client, 'import_records', method_kwargs={'data': [{'foo': 'bar'}], 'format': 'json'},
         mock_response=mock_response,
         expected_json=['5'],
-        expected_requests_data={'content': 'record', 'action': 'import', 'format': 'json', 'type': 'flat', 'returnContent': 'ids',
-                                'data': '[{"foo": "bar"}]', 'forceAutoNumber': 'false', 'overwriteBehavior': 'normal', 'returnFormat': 'json', 'token': 'token'}
+        expected_requests_data={'content': 'record', 'action': 'import', 'format': 'json', 'type': 'flat',
+                                'returnContent': 'ids',
+                                'data': '[{"foo": "bar"}]', 'forceAutoNumber': 'false',
+                                'overwriteBehavior': 'normal', 'returnFormat': 'json', 'token': 'token'}
     )
 
 
@@ -545,8 +553,10 @@ def test_import_records_with_2records(client):
         client, 'import_records', method_kwargs={'data': [{'foo': 'bar1'}, {'foo': 'bar2'}], 'format': 'json'},
         mock_response=mock_response,
         expected_json=['bar1', 'bar2'],
-        expected_requests_data={'content': 'record', 'action': 'import', 'format': 'json', 'type': 'flat', 'returnContent': 'ids',
-                                'data': '[{"foo": "bar1"}, {"foo": "bar2"}]', 'forceAutoNumber': 'false', 'overwriteBehavior': 'normal', 'returnFormat': 'json', 'token': 'token'}
+        expected_requests_data={'content': 'record', 'action': 'import', 'format': 'json', 'type': 'flat',
+                                'returnContent': 'ids',
+                                'data': '[{"foo": "bar1"}, {"foo": "bar2"}]', 'forceAutoNumber': 'false',
+                                'overwriteBehavior': 'normal', 'returnFormat': 'json', 'token': 'token'}
     )
 
 
@@ -556,7 +566,8 @@ def test_delete_records_with_kwargs(client):
         mock_response=mock_response_factory(return_text='3'),
         expected_json=3,
         expected_requests_data={'content': 'record', 'action': 'delete',
-                                'records[0]': '1', 'records[1]': '2', 'records[2]': '3', 'format': 'json', 'returnFormat': 'json', 'token': 'token'}
+                                'records[0]': '1', 'records[1]': '2', 'records[2]': '3',
+                                'format': 'json', 'returnFormat': 'json', 'token': 'token'}
     )
 
 
@@ -599,7 +610,8 @@ def test_import_repeating_forms_events_with_kwargs(client):
         mock_response=mock_response_factory(return_text='1'),
         expected_json=1,
         expected_requests_data={'content': 'repeatingFormsEvents', 'format': 'json',
-                                'data': '[{"event_name": "event_1_arm_1", "form_name": "form2", "custom_form_label": ""}]', 'returnFormat': 'json', 'token': 'token'}
+                                'data': '[{"event_name": "event_1_arm_1", "form_name": "form2", "custom_form_label": ""}]',
+                                'returnFormat': 'json', 'token': 'token'}
     )
 
 # report
@@ -609,11 +621,15 @@ def test_get_report_with_kwargs(client):
     mock_redcap_client_post(
         client, 'get_report', method_kwargs={'report_id': 123, 'format': 'json'},
         mock_response=mock_response_factory(
-            return_text='[{"name":"13","redcap_event_name":"event_1_arm_1","redcap_repeat_instrument":"","redcap_repeat_instance":""}]'),
+            return_text=(
+                '[{"name":"13","redcap_event_name":"event_1_arm_1",'
+                '"redcap_repeat_instrument":"","redcap_repeat_instance":""}]'
+            )),
         expected_json=[{"name": "13", "redcap_event_name": "event_1_arm_1",
                         "redcap_repeat_instrument": "", "redcap_repeat_instance": ""}],
         expected_requests_data={'content': 'report', 'exportCheckboxLabel': 'false', 'rawOrLabelHeaders': 'raw',
-                                'rawOrLabel': 'raw', 'csvDelimiter': ',', 'report_id': 123, 'format': 'json', 'returnFormat': 'json', 'token': 'token'}
+                                'rawOrLabel': 'raw', 'csvDelimiter': ',', 'report_id': 123,
+                                'format': 'json', 'returnFormat': 'json', 'token': 'token'}
     )
 
     # csv output
@@ -625,7 +641,8 @@ def test_get_report_with_kwargs(client):
         expected_df=pd.DataFrame({'name': [13], 'redcap_event_name': ['event_1_arm_1'], 'redcap_repeat_instrument': [
                                  np.float64(np.nan)], 'redcap_repeat_instance': [np.float64(np.nan)]}),
         expected_requests_data={'content': 'report', 'exportCheckboxLabel': 'false', 'rawOrLabelHeaders': 'raw',
-                                'rawOrLabel': 'raw', 'csvDelimiter': ',', 'report_id': 123, 'format': 'csv', 'returnFormat': 'json', 'token': 'token'}
+                                'rawOrLabel': 'raw', 'csvDelimiter': ',', 'report_id': 123,
+                                'format': 'csv', 'returnFormat': 'json', 'token': 'token'}
     )
 
 # version
@@ -703,7 +720,8 @@ def test_import_users_with_kwargs(client):
         mock_response=mock_response_factory(return_text='1'),
         expected_json=1,
         expected_requests_data={'content': 'user', 'format': 'json',
-                                'data': '[{"username": "foo", "email": "bar@example.com"}]', 'returnFormat': 'json', 'token': 'token'}
+                                'data': '[{"username": "foo", "email": "bar@example.com"}]',
+                                'returnFormat': 'json', 'token': 'token'}
     )
 
 
@@ -766,7 +784,8 @@ def test_redcap_client_import_user_role_mappings(client):
         mock_response=mock_response_factory(return_text='1'),
         expected_json=1,
         expected_requests_data={'content': 'userRoleMapping', 'action': 'import', 'format': 'json',
-                                'data': '[{"username": "foo", "unique_role_name": ""}]', 'returnFormat': 'json', 'token': 'token'},
+                                'data': '[{"username": "foo", "unique_role_name": ""}]',
+                                'returnFormat': 'json', 'token': 'token'},
     )
 
 
