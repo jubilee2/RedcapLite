@@ -1,4 +1,4 @@
-from .utils import optional_field, require_field
+from .utils import APIRequest, optional_field, require_field
 
 
 @require_field('record')
@@ -10,7 +10,7 @@ def get_file(data):
         'content': 'file',
         'action': 'export',
     }
-    return (new_data)
+    return APIRequest(new_data, 'bytes')
 
 
 @require_field('record')
@@ -22,7 +22,7 @@ def import_file(data):
         'content': 'file',
         'action': 'import',
     }
-    return (new_data)
+    return APIRequest(new_data, 'empty')
 
 
 @require_field('record')
@@ -33,6 +33,5 @@ def delete_file(data):
     new_data = {
         'content': 'file',
         'action': 'delete',
-        'format': 'json'
     }
-    return (new_data)
+    return APIRequest(new_data, 'empty')

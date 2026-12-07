@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import Mock, patch, mock_open
-from redcaplite import RedcapClient
+from redcaplite import APIException, RedcapClient
 import pandas as pd
 import numpy as np
 from pandas.testing import assert_frame_equal
@@ -23,6 +23,8 @@ def mock_response_factory(status_code=200, return_text='{"foo": "bar"}'):
     mock_response.status_code = status_code
     mock_response.json.return_value = return_obj
     mock_response.text = return_text
+    mock_response.content = return_text.encode('utf-8')
+    mock_response.headers = {}
     return mock_response
 
 
@@ -82,6 +84,8 @@ def test_redcap_client_import_arms(client):
     """Test RedcapClient import_arms method"""
     mock_redcap_client_post(
         client, 'import_arms', method_kwargs={'data': [{"arm": "1"}]},
+        mock_response=mock_response_factory(return_text='1'),
+        expected_json=1,
         expected_requests_data={'content': 'arm', 'action': 'import', 'format': 'json',
                                 'data': '[{"arm": "1"}]', 'returnFormat': 'json', 'token': 'token'},
     )
@@ -113,6 +117,8 @@ def test_redcap_client_import_dags(client):
     """Test RedcapClient import_dags method"""
     mock_redcap_client_post(
         client, 'import_dags', method_kwargs={'data': [{"dag": "1"}]},
+        mock_response=mock_response_factory(return_text='1'),
+        expected_json=1,
         expected_requests_data={'content': 'dag', 'action': 'import', 'format': 'json',
                                 'data': '[{"dag": "1"}]', 'returnFormat': 'json', 'token': 'token'},
     )
@@ -122,6 +128,8 @@ def test_redcap_client_delete_dags(client):
     """Test RedcapClient delete_dags method"""
     mock_redcap_client_post(
         client, 'delete_dags', method_kwargs={'dags': [2, 3]},
+        mock_response=mock_response_factory(return_text='2'),
+        expected_json=2,
         expected_requests_data={'content': 'dag', 'action': 'delete', 'format': 'json',
                                 'dags[0]': '2', 'dags[1]': '3', 'returnFormat': 'json', 'token': 'token'},
     )
@@ -141,6 +149,8 @@ def test_redcap_client_import_user_dag_mappings(client):
     """Test RedcapClient import_user_dag_mappings method"""
     mock_redcap_client_post(
         client, 'import_user_dag_mappings', method_kwargs={'data': [{"username": "foo", "redcap_data_access_group": ""}]},
+        mock_response=mock_response_factory(return_text='1'),
+        expected_json=1,
         expected_requests_data={'content': 'userDagMapping', 'action': 'import', 'format': 'json',
                                 'data': '[{"username": "foo", "redcap_data_access_group": ""}]', 'returnFormat': 'json', 'token': 'token'},
     )
@@ -160,6 +170,8 @@ def test_redcap_client_import_events(client):
     """Test RedcapClient import_events method"""
     mock_redcap_client_post(
         client, 'import_events', method_kwargs={'data': [{"event": "1"}]},
+        mock_response=mock_response_factory(return_text='1'),
+        expected_json=1,
         expected_requests_data={'content': 'event', 'action': 'import', 'format': 'json',
                                 'data': '[{"event": "1"}]', 'returnFormat': 'json', 'token': 'token'},
     )
@@ -169,6 +181,8 @@ def test_redcap_client_delete_events(client):
     """Test RedcapClient delete_events method"""
     mock_redcap_client_post(
         client, 'delete_events', method_kwargs={'events': [2, 3]},
+        mock_response=mock_response_factory(return_text='2'),
+        expected_json=2,
         expected_requests_data={'content': 'event', 'action': 'delete', 'format': 'json',
                                 'events[0]': '2', 'events[1]': '3', 'returnFormat': 'json', 'token': 'token'},
     )
@@ -192,26 +206,23 @@ def test_redcap_client_get_file(client):
     with patch('requests.post', return_value=mock_response) as mock_post:
         with patch('builtins.open', new=mock_open()) as mock_file:
             response = client.get_file(record='2', field='pdf')
-            assert response == mock_response
+            assert response == b'Hello, world!'
             mock_post.assert_called_once_with(
                 'https://example.com',
                 data={'content': 'file', 'action': 'export', 'record': '2',
                       'field': 'pdf', 'returnFormat': 'json', 'token': 'token'},
                 timeout=60.0,
                 verify=True)
-            mock_file.assert_called_once_with('download.raw', 'wb')
-            mock_file.return_value.write.assert_called_once_with(
-                b'Hello, world!')
+            mock_file.assert_not_called()
 
 
 def test_redcap_client_import_file(client):
     """Test RedcapClient import_file method"""
-    mock_response = mock_response_factory()
-    mock_response.content = b'Hello, world!'
+    mock_response = mock_response_factory(return_text='')
     with patch('requests.post', return_value=mock_response) as mock_post:
         with patch('builtins.open', new=mock_open()) as mock_file:
             response = client.import_file('file.txt', record='2', field='pdf')
-            assert response == mock_response
+            assert response is None
             mock_post.assert_called_once_with(
                 'https://example.com',
                 data={'content': 'file', 'action': 'import', 'record': '2',
@@ -226,8 +237,10 @@ def test_redcap_client_delete_file(client):
     """Test RedcapClient delete_file method"""
     mock_redcap_client_post(
         client, 'delete_file', method_kwargs={'record': '3', 'field': 'pdf'},
+        mock_response=mock_response_factory(return_text=''),
+        expected_json=None,
         expected_requests_data={'content': 'file', 'action': 'delete', 'record': '3',
-                                'field': 'pdf', 'format': 'json', 'returnFormat': 'json', 'token': 'token'},
+                                'field': 'pdf', 'returnFormat': 'json', 'token': 'token'},
     )
 
 
@@ -257,27 +270,24 @@ def test_redcap_client_export_file_repository(client):
     with patch('requests.post', return_value=mock_response) as mock_post:
         with patch('builtins.open', new=mock_open()) as mock_file:
             response = client.export_file_repository(doc_id='5')
-            assert response == mock_response
+            assert response == b'Hello, world!'
             mock_post.assert_called_once_with(
                 'https://example.com',
                 data={'content': 'fileRepository', 'action': 'export',
                       'doc_id': '5', 'returnFormat': 'json', 'token': 'token'},
                 timeout=60.0,
                 verify=True)
-            mock_file.assert_called_once_with('download.raw', 'wb')
-            mock_file.return_value.write.assert_called_once_with(
-                b'Hello, world!')
+            mock_file.assert_not_called()
 
 
 def test_redcap_client_import_file_repository(client):
     """Test RedcapClient import_file_repository method"""
-    mock_response = mock_response_factory()
-    mock_response.content = b'Hello, world!'
+    mock_response = mock_response_factory(return_text='')
     with patch('requests.post', return_value=mock_response) as mock_post:
         with patch('builtins.open', new=mock_open()) as mock_file:
             response = client.import_file_repository(
                 'file.txt', folder_id='24')
-            assert response == mock_response
+            assert response is None
             mock_post.assert_called_once_with(
                 'https://example.com',
                 data={'content': 'fileRepository', 'action': 'import',
@@ -292,8 +302,10 @@ def test_redcap_client_delete_file_repository(client):
     """Test RedcapClient delete_file_repository method"""
     mock_redcap_client_post(
         client, 'delete_file_repository', method_kwargs={'doc_id': '34'},
+        mock_response=mock_response_factory(return_text=''),
+        expected_json=None,
         expected_requests_data={'content': 'fileRepository', 'action': 'delete',
-                                'doc_id': '34', 'format': 'json', 'returnFormat': 'json', 'token': 'token'},
+                                'doc_id': '34', 'returnFormat': 'json', 'token': 'token'},
     )
 
 
@@ -315,7 +327,7 @@ def test_redcap_client_export_pdf(client):
     with patch('requests.post', return_value=mock_response) as mock_post:
         with patch('builtins.open', new=mock_open()) as mock_file:
             response = client.export_pdf()
-            assert response == mock_response
+            assert response == b'Hello, world!'
             mock_post.assert_called_once_with(
                 'https://example.com',
                 data={
@@ -324,9 +336,7 @@ def test_redcap_client_export_pdf(client):
                     'token': 'token'},
                 timeout=60.0,
                 verify=True)
-            mock_file.assert_called_once_with('download.raw', 'wb')
-            mock_file.return_value.write.assert_called_once_with(
-                b'Hello, world!')
+            mock_file.assert_not_called()
 
 
 def test_redcap_client_get_form_event_mappings(client):
@@ -352,6 +362,8 @@ def test_redcap_client_import_form_event_mappings(client):
     """Test RedcapClient import_form_event_mappings method"""
     mock_redcap_client_post(
         client, 'import_form_event_mappings', method_kwargs={'data': [{"arm_num": 2, "unique_event_name": "screen_arm_2", "form": "form_1"}]},
+        mock_response=mock_response_factory(return_text='1'),
+        expected_json=1,
         expected_requests_data={'content': 'formEventMapping', 'action': 'import', 'format': 'json',
                                 'data': '[{"arm_num": 2, "unique_event_name": "screen_arm_2", "form": ''"form_1"}]', 'returnFormat': 'json', 'token': 'token'},
     )
@@ -425,6 +437,8 @@ def test_redcap_client_import_metadata_json(client):
     """Test RedcapClient import_metadata method"""
     mock_redcap_client_post(
         client, 'import_metadata', method_kwargs={'format': 'json', 'data': [{"abc": "def"}]},
+        mock_response=mock_response_factory(return_text='1'),
+        expected_json=1,
         expected_requests_data={'content': 'metadata', 'format': 'json',
                                 'data': '[{"abc": "def"}]', 'returnFormat': 'json', 'token': 'token'},
     )
@@ -436,8 +450,8 @@ def test_redcap_client_import_metadata_csv(client):
     mock_redcap_client_post(
         client, 'import_metadata', method_kwargs={'format': 'csv', 'data': 'a,c\n4,5\n'},
         mock_response=mock_response,
-        expected_json='5',
-        expected_text='5',
+        expected_json=5,
+        expected_text=5,
         expected_requests_data={'content': 'metadata', 'format': 'csv',
                                 'data': 'a,c\n4,5\n', 'returnFormat': 'json', 'token': 'token'},
     )
@@ -448,6 +462,9 @@ def test_redcap_client_create_project_with_kwargs(client):
     """Test RedcapClient create_project method"""
     mock_redcap_client_post(
         client, 'create_project', method_kwargs={'data': {"project_title": "My New REDCap Project", "purpose": "0"}},
+        mock_response=mock_response_factory(return_text='A' * 32),
+        expected_json=None,
+        expected_text='A' * 32,
         expected_requests_data={'content': 'project', 'format': 'json',
                                 'data': '{"project_title": "My New REDCap Project", "purpose": "0"}', 'returnFormat': 'json', 'token': 'token'},
     )
@@ -486,6 +503,8 @@ def test_redcap_client_import_project_settings_with_kwargs(client):
     """Test RedcapClient import_project_settings method with kwargs"""
     mock_redcap_client_post(
         client, 'import_project_settings', method_kwargs={'data': {"project_id": 1, "project_title": "test2"}},
+        mock_response=mock_response_factory(return_text='2'),
+        expected_json=2,
         expected_requests_data={'content': 'project_settings', 'data': '{"project_id": 1, "project_title": "test2"}',
                                 'format': 'json', 'returnFormat': 'json', 'token': 'token'},
     )
@@ -534,6 +553,8 @@ def test_import_records_with_2records(client):
 def test_delete_records_with_kwargs(client):
     mock_redcap_client_post(
         client, 'delete_records', method_kwargs={'records': [1, 2, 3]},
+        mock_response=mock_response_factory(return_text='3'),
+        expected_json=3,
         expected_requests_data={'content': 'record', 'action': 'delete',
                                 'records[0]': '1', 'records[1]': '2', 'records[2]': '3', 'format': 'json', 'returnFormat': 'json', 'token': 'token'}
     )
@@ -542,16 +563,21 @@ def test_delete_records_with_kwargs(client):
 def test_rename_records_with_kwargs(client):
     mock_redcap_client_post(
         client, 'rename_record', method_kwargs={'record': "old_name", "new_record_name": "new_nema"},
+        mock_response=mock_response_factory(return_text=''),
+        expected_json=None,
         expected_requests_data={'content': 'record', 'action': 'rename', 'new_record_name': 'new_nema',
-                                'record': 'old_name', 'format': 'json', 'returnFormat': 'json', 'token': 'token'}
+                                'record': 'old_name', 'returnFormat': 'json', 'token': 'token'}
     )
 
 
 def test_generate_next_record_name(client):
     mock_redcap_client_post(
         client, 'generate_next_record_name',
+        mock_response=mock_response_factory(return_text='DAG1-105'),
+        expected_json=None,
+        expected_text='DAG1-105',
         expected_requests_data={'content': 'generateNextRecordName',
-                                'format': 'json', 'returnFormat': 'json', 'token': 'token'}
+                                'returnFormat': 'json', 'token': 'token'}
     )
 
 # repeating_forms_events
@@ -570,6 +596,8 @@ def test_import_repeating_forms_events_with_kwargs(client):
         client, 'import_repeating_forms_events',
         method_kwargs={'data': [
             {"event_name": "event_1_arm_1", "form_name": "form2", "custom_form_label": ""}]},
+        mock_response=mock_response_factory(return_text='1'),
+        expected_json=1,
         expected_requests_data={'content': 'repeatingFormsEvents', 'format': 'json',
                                 'data': '[{"event_name": "event_1_arm_1", "form_name": "form2", "custom_form_label": ""}]', 'returnFormat': 'json', 'token': 'token'}
     )
@@ -672,6 +700,8 @@ def test_get_users(client):
 def test_import_users_with_kwargs(client):
     mock_redcap_client_post(
         client, 'import_users', method_kwargs={'data': [{'username': 'foo', 'email': 'bar@example.com'}]},
+        mock_response=mock_response_factory(return_text='1'),
+        expected_json=1,
         expected_requests_data={'content': 'user', 'format': 'json',
                                 'data': '[{"username": "foo", "email": "bar@example.com"}]', 'returnFormat': 'json', 'token': 'token'}
     )
@@ -700,6 +730,8 @@ def test_import_user_roles_with_kwargs(client):
     mock_redcap_client_post(
         client, 'import_user_roles',
         method_kwargs={'data': [{'role_id': 123, 'username': 'foo'}]},
+        mock_response=mock_response_factory(return_text='1'),
+        expected_json=1,
         expected_requests_data={'content': 'userRole', 'format': 'json',
                                 'data': '[{"role_id": 123, "username": "foo"}]', 'returnFormat': 'json', 'token': 'token'}
     )
@@ -709,6 +741,8 @@ def test_delete_user_roles_with_kwargs(client):
     mock_redcap_client_post(
         client, 'delete_user_roles',
         method_kwargs={'roles': [123]},
+        mock_response=mock_response_factory(return_text='1'),
+        expected_json=1,
         expected_requests_data={'content': 'userRole', 'action': 'delete',
                                 'roles[0]': '123', 'format': 'json', 'returnFormat': 'json', 'token': 'token'}
     )
@@ -729,6 +763,59 @@ def test_redcap_client_import_user_role_mappings(client):
     """Test RedcapClient import_user_role_mappings method"""
     mock_redcap_client_post(
         client, 'import_user_role_mappings', method_kwargs={'data': [{"username": "foo", "unique_role_name": ""}]},
+        mock_response=mock_response_factory(return_text='1'),
+        expected_json=1,
         expected_requests_data={'content': 'userRoleMapping', 'action': 'import', 'format': 'json',
                                 'data': '[{"username": "foo", "unique_role_name": ""}]', 'returnFormat': 'json', 'token': 'token'},
     )
+
+
+# v3 Features: timeout, output_file, empty CSV schemas, delimiter/decimal, returnContent
+
+
+def test_v3_timeout_and_api_exception():
+    assert issubclass(APIException, Exception)
+    c = RedcapClient('https://example.com', 'token', timeout=15.0)
+    assert c.timeout == 15.0
+
+
+def test_v3_output_file_and_empty_csv_schemas(client, tmp_path):
+    empty_resp = mock_response_factory(return_text='')
+    with patch('requests.post', return_value=empty_resp):
+        dags_df = client.get_dags(format='csv')
+        assert list(dags_df.columns) == ['data_access_group_name', 'unique_group_name', 'data_access_group_id']
+        assert len(dags_df) == 0
+
+    bin_resp = mock_response_factory(return_text='')
+    bin_resp.content = b'%PDF-1.4'
+    bin_resp.headers = {'Content-Type': 'application/pdf; name="consent.pdf"'}
+    with patch('requests.post', return_value=bin_resp):
+        data = client.get_file(record='1', field='doc', output_file=tmp_path)
+        assert data == b'%PDF-1.4'
+        assert (tmp_path / 'consent.pdf').read_bytes() == b'%PDF-1.4'
+
+
+def test_v3_export_and_import_records_enhancements(client, tmp_path):
+    csv_out = tmp_path / 'records.csv'
+    semi_resp = mock_response_factory(return_text='record_id;weight\n101;72,5\n')
+    with patch('requests.post', return_value=semi_resp):
+        df = client.export_records(csvDelimiter=';', decimalCharacter=',', output_file=csv_out)
+        assert df.loc[0, 'weight'] == 72.5
+        assert csv_out.read_text(encoding='utf-8') == 'record_id;weight\n101;72,5\n'
+
+    single_col_resp = mock_response_factory(return_text='record_id\n')
+    with patch('requests.post', return_value=single_col_resp):
+        empty_df = client.export_records(fields=['record_id'])
+        assert isinstance(empty_df, pd.DataFrame)
+        assert list(empty_df.columns) == ['record_id']
+        assert empty_df.empty
+
+    in_df = pd.DataFrame([{'record_id': '1', 'age': 30}])
+    with patch('requests.post', return_value=mock_response_factory(return_text='id\n101,1\n')):
+        assert client.import_records(in_df, returnContent='auto_ids') == ['101,1']
+    with patch('requests.post', return_value=mock_response_factory(return_text='{"count": 1}')):
+        assert client.import_records(in_df, returnContent='count') == 1
+    with patch('requests.post', return_value=mock_response_factory(return_text='')):
+        assert client.import_records(in_df, returnContent='nothing') is None
+    with patch('requests.post', return_value=mock_response_factory(return_text='{"success": true}')):
+        assert client.import_records(in_df, backgroundProcess=True) == {'success': True}

@@ -11,7 +11,7 @@ def test_get_events():
         'arms[1]': '2',
         'arms[2]': '3'
     }
-    assert get_events(data) == expected_output
+    assert get_events(data).payload == expected_output
 
 
 def test_import_events():
@@ -25,7 +25,7 @@ def test_import_events():
         'format': 'json',
         'data': json.dumps(data['data'])
     }
-    assert import_events(data) == expected_output
+    assert import_events(data).payload == expected_output
 
 
 def test_delete_events():
@@ -37,4 +37,4 @@ def test_delete_events():
         'events[0]': 'event1',
         'events[1]': 'event2'
     }
-    assert delete_events(data) == expected_output
+    assert delete_events(data).payload == expected_output

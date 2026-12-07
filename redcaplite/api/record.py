@@ -1,6 +1,19 @@
-import pandas as pd
-import json
-from .utils import field_to_index, optional_field, require_field
+from __future__ import annotations
+
+from typing import Any, Literal, Optional
+from .utils import APIRequest, ResponseType, data_formatter, field_to_index, optional_field, require_field
+
+ReturnContent = Literal['count', 'ids', 'auto_ids', 'nothing']
+
+
+def _import_response_type(return_content: str, bg_flag: Optional[int]) -> ResponseType:
+    if bg_flag == 1:
+        return 'background'
+    if return_content == 'count':
+        return 'count'
+    if return_content in ('ids', 'auto_ids'):
+        return 'ids'
+    return 'empty'
 
 
 @optional_field('format', 'csv')
@@ -25,29 +38,26 @@ def export_records(data):
         'action': 'export',
         'type': 'flat',
     }
-    return (new_data)
+    return APIRequest(new_data, data.get('format') or 'csv')
 
 
+@data_formatter
 @optional_field('overwriteBehavior', 'normal')
 @optional_field('forceAutoNumber', 'false')
-@optional_field('backgroundProcess')
 @optional_field('dateFormat')
 @optional_field('csvDelimiter')
 @optional_field('returnContent', 'ids')
 def import_records(data):
-    new_data = {
+    bg_raw = data.get('backgroundProcess')
+    bg_flag = None if bg_raw is None else (1 if bg_raw else 0)
+    new_data: dict[str, Any] = {
         'content': 'record',
         'action': 'import',
-        'format': data['format'],
         'type': 'flat',
     }
-    if data['format'] == 'csv' and isinstance(data['data'], pd.DataFrame):
-        new_data['data'] = data['data'].to_csv(index=False)
-    elif data['format'] == 'json':
-        new_data['data'] = json.dumps(data['data'])
-    else:
-        new_data['data'] = data['data']
-    return (new_data)
+    if bg_flag is not None:
+        new_data['backgroundProcess'] = bg_flag
+    return APIRequest(new_data, _import_response_type(data.get('returnContent') or 'ids', bg_flag))
 
 
 @field_to_index('records', True)
@@ -62,7 +72,7 @@ def delete_records(data):
         'action': 'delete',
         'format': 'json'
     }
-    return (new_data)
+    return APIRequest(new_data, 'count')
 
 
 @require_field('record')
@@ -72,14 +82,12 @@ def rename_record(data):
     new_data = {
         'content': 'record',
         'action': 'rename',
-        'format': 'json'
     }
-    return (new_data)
+    return APIRequest(new_data, 'empty')
 
 
 def generate_next_record_name(data):
     new_data = {
         'content': 'generateNextRecordName',
-        'format': 'json'
     }
-    return (new_data)
+    return APIRequest(new_data, 'text')

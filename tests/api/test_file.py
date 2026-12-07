@@ -5,7 +5,7 @@ from redcaplite.api import get_file, import_file, delete_file
 def test_get_file_required_fields():
     data = {'record': '123', 'field': 'file_field'}
     result = get_file(data)
-    assert result == {'content': 'file', 'action': 'export',
+    assert result.payload == {'content': 'file', 'action': 'export',
                       'field': 'file_field', 'record': '123'}
 
 
@@ -13,7 +13,7 @@ def test_get_file_optional_fields():
     data = {'record': '123', 'field': 'file_field',
             'event': 'event_name', 'repeat_instance': 1}
     result = get_file(data)
-    assert result == {'content': 'file', 'action': 'export', 'record': '123',
+    assert result.payload == {'content': 'file', 'action': 'export', 'record': '123',
                       'field': 'file_field', 'event': 'event_name', 'repeat_instance': 1}
 
 
@@ -26,7 +26,7 @@ def test_get_file_missing_required_field():
 def test_import_file_required_fields():
     data = {'record': '123', 'field': 'file_field'}
     result = import_file(data)
-    assert result == {'content': 'file', 'action': 'import',
+    assert result.payload == {'content': 'file', 'action': 'import',
                       'record': '123', 'field': 'file_field'}
 
 
@@ -34,7 +34,7 @@ def test_import_file_optional_fields():
     data = {'record': '123', 'field': 'file_field',
             'event': 'event_name', 'repeat_instance': 1}
     result = import_file(data)
-    assert result == {'content': 'file', 'action': 'import', 'record': '123',
+    assert result.payload == {'content': 'file', 'action': 'import', 'record': '123',
                       'field': 'file_field', 'event': 'event_name', 'repeat_instance': 1}
 
 
@@ -47,15 +47,15 @@ def test_import_file_missing_required_field():
 def test_delete_file_required_fields():
     data = {'record': '123', 'field': 'file_field'}
     result = delete_file(data)
-    assert result == {'content': 'file', 'action': 'delete',
-                      'format': 'json', 'record': '123', 'field': 'file_field'}
+    assert result.payload == {'content': 'file', 'action': 'delete',
+                      'record': '123', 'field': 'file_field'}
 
 
 def test_delete_file_optional_fields():
     data = {'record': '123', 'field': 'file_field',
             'event': 'event_name', 'repeat_instance': 1}
     result = delete_file(data)
-    assert result == {'content': 'file', 'action': 'delete', 'format': 'json',
+    assert result.payload == {'content': 'file', 'action': 'delete',
                       'record': '123', 'field': 'file_field', 'event': 'event_name', 'repeat_instance': 1}
 
 

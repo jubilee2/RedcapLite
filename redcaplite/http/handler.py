@@ -7,11 +7,10 @@ import os
 import io
 import json
 from pathlib import Path
-from typing import Any, List, Literal, Mapping, Optional, Sequence, Union
+from typing import Any, List, Mapping, Optional, Sequence, Union
 import pandas as pd
 import requests
-
-ResponseType = Literal['json', 'csv', 'text', 'count', 'ids', 'empty', 'bytes', 'background']
+from .request import ResponseType
 
 _STATUS_DEFAULT_MESSAGES = {
     401: "Unauthorized: API token was missing or incorrect.",
@@ -79,7 +78,7 @@ def _parse_header_param(raw_header: str, param_name: str) -> Optional[str]:
 
 
 def extract_download_filename(headers: Optional[Mapping[str, str]]) -> str:
-    if not isinstance(headers, Mapping):
+    if not headers:
         return 'download.raw'
     normalized = {str(k).lower(): str(v) for k, v in headers.items()}
     for header_name, param_name in (('content-type', 'name'), ('content-disposition', 'filename')):

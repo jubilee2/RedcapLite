@@ -1,28 +1,29 @@
-from .utils import json_data_formatter, field_to_index, optional_field
+from .utils import APIRequest, data_formatter, field_to_index, optional_field
 
 
-@json_data_formatter
+@data_formatter
+@optional_field('odm')
 def create_project(data):
     new_data = {
         'content': 'project',
     }
-    return (new_data)
+    return APIRequest(new_data, 'text')
 
 
-@json_data_formatter
+@data_formatter
 def import_project_settings(data):
     new_data = {
         'content': 'project_settings',
     }
-    return (new_data)
+    return APIRequest(new_data, 'count')
 
 
+@optional_field('format', 'json')
 def get_project(data):
     new_data = {
         'content': 'project',
-        'format': 'json'
     }
-    return (new_data)
+    return APIRequest(new_data, data.get('format') or 'json')
 
 
 @optional_field('returnMetadataOnly')
@@ -38,4 +39,4 @@ def get_project_xml(data):
         'content': 'project_xml',
         'format': 'xml',
     }
-    return (new_data)
+    return APIRequest(new_data, 'text')

@@ -1,4 +1,4 @@
-from .utils import optional_field
+from .utils import APIRequest, optional_field
 
 
 @optional_field('record')
@@ -11,4 +11,4 @@ def export_pdf(data):
     new_data = {
         'content': 'pdf'
     }
-    return (new_data)
+    return APIRequest(new_data, 'bytes')

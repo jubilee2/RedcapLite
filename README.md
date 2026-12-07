@@ -43,7 +43,7 @@ If you plan to contribute to `redcaplite` or require the latest development vers
     ```
 3.  Install the package in editable mode (this allows your changes to be immediately reflected):
     ```sh
-    pip install -e .
+    pip install -e ".[dev]"
     ```
 This setup installs the package locally, making any modifications to the source code instantly available in your environment.
 
@@ -118,7 +118,7 @@ The `RedcapClient` provides a wide range of methods to interact with the REDCap 
 | API Name | Export | Import | Delete |
 |---|---|---|---|
 | Arms | `get_arms()` | `import_arms()` | `delete_arms()` |
-| DAGs | `get_dags()` | `import_dags()` | `delete_dags()` |
+| DAGs | `get_dags()` | `import_dags()`<br>`switch_dag()` | `delete_dags()` |
 | User DAG Mapping | `get_user_dag_mappings()` | `import_user_dag_mappings()` |  |
 | Events | `get_events()` | `import_events()` | `delete_events()` |
 | Field Names | `get_field_names()` |  |  |
@@ -160,6 +160,16 @@ print("Arms:", arms)
 # Delete specific arms
 r.delete_arms(arms=[3])
 print("Arm 3 deleted successfully.")
+```
+
+### Saving Raw Data to Disk with `output_file`
+
+All export and file-download methods return parsed objects in memory (`DataFrame`, `list`/`dict`, `str`, or `bytes` for binary files) without writing to disk by default. Pass `output_file` to simultaneously persist raw response data or downloaded files to disk:
+
+```python
+records_df = client.export_records(format='csv', output_file='exports/records.csv')
+pdf_bytes = client.export_pdf(allRecords=True, output_file='exports/all_instruments.pdf')
+consent_bytes = client.get_file(record='101', field='consent_pdf', output_file='exports/')
 ```
 
 ### Advanced: Customizing CSV Exports with `pd_read_csv_kwargs`

@@ -1,20 +1,20 @@
-from .utils import json_data_formatter, field_to_index
+from .utils import APIRequest, data_formatter, field_to_index, optional_field
 
 
+@optional_field('format', 'json')
 def get_users(data):
     new_data = {
         'content': 'user',
-        'format': 'json'
     }
-    return (new_data)
+    return APIRequest(new_data, data.get('format') or 'json')
 
 
-@json_data_formatter
+@data_formatter
 def import_users(data):
     new_data = {
         'content': 'user',
     }
-    return (new_data)
+    return APIRequest(new_data, 'count')
 
 
 @field_to_index('users', True)
@@ -24,4 +24,4 @@ def delete_users(data):
         'action': 'delete',
         'format': 'json'
     }
-    return (new_data)
+    return APIRequest(new_data, 'count')

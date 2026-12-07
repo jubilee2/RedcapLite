@@ -8,7 +8,7 @@ def test_get_arms():
     data = {}  # Any necessary input data for the function
     result = get_arms(data)
     expected = {'content': 'arm', 'format': 'json'}
-    assert result == expected
+    assert result.payload == expected
 
 
 def test_import_arms():
@@ -25,7 +25,7 @@ def test_import_arms():
         'format': 'json',
         'data': json.dumps(data['data'])
     }
-    assert result == expected
+    assert result.payload == expected
 
 
 def test_delete_arms():
@@ -41,4 +41,4 @@ def test_delete_arms():
         'arms[1]': '2',
         'arms[2]': '3'
     }
-    assert result == expected
+    assert result.payload == expected

@@ -9,11 +9,11 @@ def test_get_field_names():
         'format': 'json',
         'field': 'test_value'
     }
-    assert get_field_names(data) == expected_output
+    assert get_field_names(data).payload == expected_output
 
     # Test case 2: Field is absent in the input data
     data = {}
     expected_output = {
         'content': 'exportFieldNames', 'format': 'json'
     }
-    assert get_field_names(data) == expected_output
+    assert get_field_names(data).payload == expected_output

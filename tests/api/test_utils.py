@@ -1,0 +1,91 @@
+from datetime import date, datetime
+import pandas as pd
+import pytest
+
+from redcaplite.api.schemas import CSV_EMPTY_SCHEMAS, get_empty_csv_columns
+from redcaplite.api.utils import (
+    APIRequest,
+    data_formatter,
+    field_to_index,
+    optional_field,
+    require_field,
+    serialize_data,
+    serialize_value,
+)
+
+
+def test_serialize_value_and_data():
+    assert serialize_value(True) == 'true'
+    assert serialize_value(False) == 'false'
+    assert serialize_value(datetime(2026, 5, 1, 14, 30, 5)) == '2026-05-01 14:30:05'
+    assert serialize_value(date(2026, 5, 1)) == '2026-05-01'
+    assert serialize_value(42) == 42
+
+    df = pd.DataFrame([{'arm_num': 1, 'name': 'Arm 1'}])
+    csv_text, fmt = serialize_data(df, default_format='json', csv_delimiter=';')
+    assert fmt == 'csv'
+    assert csv_text.replace('\r\n', '\n') == 'arm_num;name\n1;Arm 1\n'
+    assert serialize_data([{'arm_num': 1}], default_format='csv') == ('[{"arm_num": 1}]', 'json')
+    assert serialize_data({'a': 1}, default_format='csv') == ('{"a": 1}', 'json')
+    assert serialize_data('a,b\n1,2\n', default_format='csv') == ('a,b\n1,2\n', 'csv')
+    with pytest.raises(ValueError, match="must not be None"):
+        serialize_data(None)
+
+
+def test_decorators_with_dict_input_and_apirequest():
+    @data_formatter
+    @require_field('record')
+    @optional_field('override')
+    @field_to_index('records')
+    @field_to_index('fields')
+    def sample_endpoint(data) -> APIRequest:
+        return APIRequest({'content': 'record'}, 'json')
+
+    req = sample_endpoint({
+        'data': [{'a': 1}],
+        'record': '101',
+        'records': pd.Series([1, 2]),
+        'fields': (f for f in ['id', 'age']),
+        'override': True,
+    })
+    assert req.payload == {
+        'content': 'record',
+        'records[0]': '1',
+        'records[1]': '2',
+        'fields[0]': 'id',
+        'fields[1]': 'age',
+        'override': 'true',
+        'record': '101',
+        'data': '[{"a": 1}]',
+        'format': 'json',
+    }
+
+
+def test_decorators_validation_errors():
+    @field_to_index('arms', True)
+    def req_arms(data) -> APIRequest:
+        return APIRequest({'content': 'arm'}, 'json')
+
+    @require_field('record')
+    def req_record(data) -> APIRequest:
+        return APIRequest({'content': 'file'}, 'empty')
+
+    for bad_input in ('101', b'101', {'0': '101'}, 101):
+        with pytest.raises(TypeError, match="must be an iterable"):
+            req_arms({'arms': bad_input})
+    with pytest.raises(ValueError, match="must not be empty"):
+        req_arms({'arms': []})
+    with pytest.raises(ValueError, match="must not be None"):
+        req_arms({})
+    with pytest.raises(KeyError):
+        req_record({})
+    with pytest.raises(ValueError, match="Required parameter 'record'"):
+        req_record({'record': None})
+
+
+def test_empty_csv_schemas():
+    assert get_empty_csv_columns('get_dags') == ('data_access_group_name', 'unique_group_name', 'data_access_group_id')
+    assert get_empty_csv_columns('nonexistent') == ()
+    assert get_empty_csv_columns('get_users') == ()
+    assert get_empty_csv_columns('get_arms') == ()
+    assert len(CSV_EMPTY_SCHEMAS) == 7

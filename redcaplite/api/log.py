@@ -1,4 +1,5 @@
-from .utils import optional_field
+from .schemas import get_empty_csv_columns
+from .utils import APIRequest, optional_field
 
 
 @optional_field('logtype')
@@ -12,4 +13,4 @@ def get_logs(data):
     new_data = {
         'content': 'log'
     }
-    return (new_data)
+    return APIRequest(new_data, data.get('format') or 'csv', get_empty_csv_columns('get_logs'))

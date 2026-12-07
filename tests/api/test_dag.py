@@ -5,7 +5,7 @@ from redcaplite.api import get_dags, import_dags, delete_dags
 def test_get_dags():
     data = {}  # Sample input data, modify as needed
     expected_output = {'content': 'dag', 'format': 'json'}
-    assert get_dags(data) == expected_output
+    assert get_dags(data).payload == expected_output
 
 
 def test_import_dags():
@@ -19,7 +19,7 @@ def test_import_dags():
         'format': 'json',
         'data': json.dumps(data['data'])
     }
-    assert import_dags(data) == expected_output
+    assert import_dags(data).payload == expected_output
 
 
 def test_delete_dags():
@@ -31,4 +31,4 @@ def test_delete_dags():
         'dags[0]': 'dag1',
         'dags[1]': 'dag2'
     }
-    assert delete_dags(data) == expected_output
+    assert delete_dags(data).payload == expected_output

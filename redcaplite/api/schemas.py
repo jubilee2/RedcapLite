@@ -1,0 +1,24 @@
+from typing import Dict, Tuple
+
+CSV_EMPTY_SCHEMAS: Dict[str, Tuple[str, ...]] = {
+    'get_dags': ('data_access_group_name', 'unique_group_name', 'data_access_group_id'),
+    'get_user_dag_mappings': ('username', 'redcap_data_access_group'),
+    'get_field_names': ('original_field_name', 'choice_value', 'export_field_name'),
+    'get_instruments': ('instrument_name', 'instrument_label'),
+    'get_logs': ('timestamp', 'username', 'action', 'details', 'record'),
+    'get_metadata': (
+        'field_name', 'form_name', 'section_header', 'field_type', 'field_label',
+        'select_choices_or_calculations', 'field_note', 'text_validation_type_or_show_slider_number',
+        'text_validation_min', 'text_validation_max', 'identifier', 'branching_logic',
+        'required_field', 'custom_alignment', 'question_number', 'matrix_group_name',
+        'matrix_ranking', 'field_annotation',
+    ),
+    'get_participant_list': (
+        'email', 'email_occurrence', 'identifier', 'record', 'invitation_sent_status',
+        'invitation_send_time', 'response_status', 'survey_access_code', 'survey_link',
+    ),
+}
+
+
+def get_empty_csv_columns(endpoint_name: str) -> Tuple[str, ...]:
+    return CSV_EMPTY_SCHEMAS.get(endpoint_name, ())

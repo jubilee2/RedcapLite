@@ -1,4 +1,4 @@
-from .utils import optional_field, require_field
+from .utils import APIRequest, optional_field, require_field
 
 
 @optional_field('format', 'csv')
@@ -12,4 +12,4 @@ def get_report(data):
     new_data = {
         'content': 'report',
     }
-    return (new_data)
+    return APIRequest(new_data, data.get('format') or 'csv')

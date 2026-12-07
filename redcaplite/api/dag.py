@@ -1,21 +1,22 @@
-from .utils import json_data_formatter, field_to_index, require_field
+from .schemas import get_empty_csv_columns
+from .utils import APIRequest, data_formatter, field_to_index, optional_field, require_field
 
 
+@optional_field('format', 'json')
 def get_dags(data):
     new_data = {
         'content': 'dag',
-        'format': 'json'
     }
-    return (new_data)
+    return APIRequest(new_data, data.get('format') or 'json', get_empty_csv_columns('get_dags'))
 
 
-@json_data_formatter
+@data_formatter
 def import_dags(data):
     new_data = {
         'content': 'dag',
         'action': 'import',
     }
-    return (new_data)
+    return APIRequest(new_data, 'count')
 
 
 @field_to_index('dags', True)
@@ -25,7 +26,7 @@ def delete_dags(data):
         'action': 'delete',
         'format': 'json'
     }
-    return (new_data)
+    return APIRequest(new_data, 'count')
 
 
 @require_field('dag')
@@ -34,4 +35,4 @@ def switch_dag(data):
         'content': 'dag',
         'action': 'switch',
     }
-    return (new_data)
+    return APIRequest(new_data, 'empty')
