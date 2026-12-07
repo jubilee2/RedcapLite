@@ -19,7 +19,7 @@ P = ParamSpec('P')
 @dataclass(frozen=True)
 class APIRequest:
     payload: Dict[str, Any]
-    response_type: Optional[ResponseType] = None
+    response_type: ResponseType
     empty_columns: Tuple[str, ...] = ()
 
 

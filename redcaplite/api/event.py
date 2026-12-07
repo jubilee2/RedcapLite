@@ -11,7 +11,7 @@ def get_events(arms: Optional[Iterable[int | str]] = None, format: ExportFormat 
     new_data = {
         'content': 'event',
     }
-    return APIRequest(new_data)
+    return APIRequest(new_data, format)
 
 
 @json_data_formatter

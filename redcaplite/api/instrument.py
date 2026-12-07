@@ -7,4 +7,4 @@ def get_instruments(format: ExportFormat = 'json') -> APIRequest:
     new_data = {
         'content': 'instrument',
     }
-    return APIRequest(new_data, empty_columns=get_empty_csv_columns('get_instruments'))
+    return APIRequest(new_data, format, get_empty_csv_columns('get_instruments'))

@@ -11,7 +11,7 @@ def get_form_event_mappings(arms: Optional[Iterable[int | str]] = None, format: 
     new_data = {
         'content': 'formEventMapping',
     }
-    return APIRequest(new_data)
+    return APIRequest(new_data, format)
 
 
 @json_data_formatter

@@ -40,7 +40,7 @@ def test_upgraded_decorators_preserve_signature_and_types():
     @field_to_index('records')
     @field_to_index('fields')
     def sample_endpoint(data, record, records=None, fields=None, override=None, format='csv') -> APIRequest:
-        return APIRequest({'content': 'record'})
+        return APIRequest({'content': 'record'}, 'json')
 
     assert list(inspect.signature(sample_endpoint).parameters) == [
         'data', 'record', 'records', 'fields', 'override', 'format'
@@ -60,7 +60,7 @@ def test_upgraded_decorators_preserve_signature_and_types():
 
     @field_to_index('arms')
     def arms_endpoint(arms=None) -> APIRequest:
-        return APIRequest({'content': 'arm'})
+        return APIRequest({'content': 'arm'}, 'json')
 
     assert arms_endpoint([1, 2]).payload == {'content': 'arm', 'arms[0]': '1', 'arms[1]': '2'}
 
@@ -68,11 +68,11 @@ def test_upgraded_decorators_preserve_signature_and_types():
 def test_decorators_validation_errors():
     @field_to_index('arms', True)
     def req_arms(arms) -> APIRequest:
-        return APIRequest({'content': 'arm'})
+        return APIRequest({'content': 'arm'}, 'json')
 
     @require_field('record')
     def req_record(record) -> APIRequest:
-        return APIRequest({'content': 'file'})
+        return APIRequest({'content': 'file'}, 'empty')
 
     for bad_input in ('101', b'101', {'0': '101'}, 101):
         with pytest.raises(TypeError, match="must be an iterable"):
@@ -86,7 +86,7 @@ def test_decorators_validation_errors():
     with pytest.raises(ValueError, match="target parameter not found"):
         @field_to_index('missing')
         def _bad(arms=None) -> APIRequest:
-            return APIRequest({'content': 'arm'})
+            return APIRequest({'content': 'arm'}, 'json')
 
 
 def test_empty_csv_schemas():

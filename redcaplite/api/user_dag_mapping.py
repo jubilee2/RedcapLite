@@ -8,7 +8,7 @@ def get_user_dag_mappings(format: ExportFormat = 'json') -> APIRequest:
     new_data = {
         'content': 'userDagMapping',
     }
-    return APIRequest(new_data, empty_columns=get_empty_csv_columns('get_user_dag_mappings'))
+    return APIRequest(new_data, format, get_empty_csv_columns('get_user_dag_mappings'))
 
 
 @json_data_formatter

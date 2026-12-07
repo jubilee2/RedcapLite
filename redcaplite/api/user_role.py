@@ -10,7 +10,7 @@ def get_user_roles(format: ExportFormat = 'json') -> APIRequest:
     new_data = {
         'content': 'userRole',
     }
-    return APIRequest(new_data)
+    return APIRequest(new_data, format)
 
 
 @json_data_formatter

@@ -17,7 +17,7 @@ def get_metadata(
     new_data = {
         'content': 'metadata',
     }
-    return APIRequest(new_data, empty_columns=get_empty_csv_columns('get_metadata'))
+    return APIRequest(new_data, format, get_empty_csv_columns('get_metadata'))
 
 
 @data_formatter

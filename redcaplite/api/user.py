@@ -8,7 +8,7 @@ def get_users(format: ExportFormat = 'json') -> APIRequest:
     new_data = {
         'content': 'user',
     }
-    return APIRequest(new_data)
+    return APIRequest(new_data, format)
 
 
 @json_data_formatter

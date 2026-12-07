@@ -27,7 +27,7 @@ def get_project(format: ExportFormat = 'json') -> APIRequest:
     new_data = {
         'content': 'project',
     }
-    return APIRequest(new_data)
+    return APIRequest(new_data, format)
 
 
 @optional_field('returnMetadataOnly')

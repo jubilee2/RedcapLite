@@ -7,7 +7,7 @@ def get_user_role_mappings(format: ExportFormat = 'json') -> APIRequest:
     new_data = {
         'content': 'userRoleMapping',
     }
-    return APIRequest(new_data)
+    return APIRequest(new_data, format)
 
 
 @json_data_formatter

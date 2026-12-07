@@ -29,4 +29,4 @@ def get_logs(
     new_data = {
         'content': 'log'
     }
-    return APIRequest(new_data, empty_columns=get_empty_csv_columns('get_logs'))
+    return APIRequest(new_data, format, get_empty_csv_columns('get_logs'))

@@ -32,7 +32,7 @@ def get_participant_list(
     new_data = {
         'content': 'participantList'
     }
-    return APIRequest(new_data, empty_columns=get_empty_csv_columns('get_participant_list'))
+    return APIRequest(new_data, format, get_empty_csv_columns('get_participant_list'))
 
 
 @require_field('record')

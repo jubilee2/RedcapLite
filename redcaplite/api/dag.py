@@ -11,7 +11,7 @@ def get_dags(format: ExportFormat = 'json') -> APIRequest:
     new_data = {
         'content': 'dag',
     }
-    return APIRequest(new_data, empty_columns=get_empty_csv_columns('get_dags'))
+    return APIRequest(new_data, format, get_empty_csv_columns('get_dags'))
 
 
 @json_data_formatter

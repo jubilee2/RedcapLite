@@ -29,7 +29,7 @@ def list_file_repository(folder_id: Optional[int | str] = None, format: ExportFo
         'content': 'fileRepository',
         'action': 'list',
     }
-    return APIRequest(new_data)
+    return APIRequest(new_data, format)
 
 
 @require_field('doc_id')

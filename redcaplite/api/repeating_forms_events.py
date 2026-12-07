@@ -7,7 +7,7 @@ def get_repeating_forms_events(format: ExportFormat = 'json') -> APIRequest:
     new_data = {
         'content': 'repeatingFormsEvents',
     }
-    return APIRequest(new_data)
+    return APIRequest(new_data, format)
 
 
 @json_data_formatter

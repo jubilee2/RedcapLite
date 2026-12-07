@@ -9,4 +9,4 @@ def get_field_names(field: Optional[str] = None, format: ExportFormat = 'json') 
     new_data = {
         'content': 'exportFieldNames',
     }
-    return APIRequest(new_data, empty_columns=get_empty_csv_columns('get_field_names'))
+    return APIRequest(new_data, format, get_empty_csv_columns('get_field_names'))

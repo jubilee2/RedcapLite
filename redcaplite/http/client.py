@@ -6,7 +6,7 @@ from typing import Any, Dict, Mapping, Optional, Tuple, Union
 
 import requests
 
-from redcaplite.api.utils import APIRequest, ResponseType
+from redcaplite.api.utils import APIRequest
 from .handler import check_response, parse_response, write_output_file
 
 logger = logging.getLogger(__name__)
@@ -37,13 +37,6 @@ class Client:
         output_file: Optional[Union[str, os.PathLike[str]]] = None,
     ) -> Any:
         """Execute a REDCap API POST request, optionally saving raw output, and parse the response."""
-        resolved_type: ResponseType
-        if request.response_type is not None:
-            resolved_type = request.response_type
-        else:
-            fmt = request.payload.get("format")
-            resolved_type = fmt if fmt in ('json', 'csv') else 'text'
-
         payload: Dict[str, Any] = dict(request.payload)
         payload["token"] = self.token
         payload.setdefault("returnFormat", "json")
@@ -55,12 +48,12 @@ class Client:
             write_output_file(
                 response,
                 output_file,
-                binary=(resolved_type == "bytes"),
+                binary=(request.response_type == "bytes"),
             )
 
         return parse_response(
             response,
-            resolved_type,
+            request.response_type,
             pd_read_csv_kwargs=pd_read_csv_kwargs,
             empty_columns=request.empty_columns,
         )

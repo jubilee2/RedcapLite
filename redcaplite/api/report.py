@@ -23,4 +23,4 @@ def get_report(
     new_data = {
         'content': 'report',
     }
-    return APIRequest(new_data)
+    return APIRequest(new_data, format)

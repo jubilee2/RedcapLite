@@ -61,7 +61,7 @@ def export_records(
         'action': 'export',
         'type': type,
     }
-    return APIRequest(new_data)
+    return APIRequest(new_data, 'text' if format in ('xml', 'odm') else 'csv' if format == 'csv' else 'json')
 
 
 @data_formatter

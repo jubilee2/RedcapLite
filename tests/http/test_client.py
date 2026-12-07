@@ -28,7 +28,7 @@ def test_client_post_does_not_mutate_caller_dict_or_print_stdout(capsys):
 
     caller_payload = {"content": "project", "format": "json"}
     with patch("requests.post", return_value=_mock_ok_response(text='{"project_id": 1}', json_val={"project_id": 1})) as mock_post:
-        result = client.post(APIRequest(caller_payload))
+        result = client.post(APIRequest(caller_payload, 'json'))
 
     assert result == {"project_id": 1}
     assert "token" not in caller_payload
