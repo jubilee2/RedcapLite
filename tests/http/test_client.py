@@ -2,7 +2,7 @@ from pathlib import Path
 from unittest.mock import Mock, mock_open, patch
 import pandas as pd
 
-from redcaplite.http import APIRequest, Client
+from redcaplite.http import Client
 
 
 def _mock_ok_response(text: str = '{"ok": true}', content: bytes | None = None, json_val=None):
@@ -27,7 +27,7 @@ def test_client_post_does_not_mutate_caller_dict_or_print_stdout(capsys):
 
     caller_payload = {"content": "project", "format": "json"}
     with patch("requests.post", return_value=_mock_ok_response(text='{"project_id": 1}', json_val={"project_id": 1})) as mock_post:
-        result = client.post(APIRequest(caller_payload, 'json'))
+        result = client.post(caller_payload)
 
     assert result == {"project_id": 1}
     assert "token" not in caller_payload
@@ -49,17 +49,16 @@ def test_client_post_does_not_mutate_caller_dict_or_print_stdout(capsys):
     )
 
 
-def test_client_post_apirequest_csv_with_empty_columns_and_output_file(tmp_path: Path):
+def test_client_post_csv_with_empty_columns_and_output_file(tmp_path: Path):
     client = Client("https://example.com/api/", "token")
 
-    req = APIRequest(
-        payload={"content": "arm", "format": "csv"},
-        response_type="csv",
-        empty_columns=("arm_num", "name"),
-    )
     out_path = tmp_path / "arms.csv"
     with patch("requests.post", return_value=_mock_ok_response(text="")):
-        df = client.post(req, output_file=out_path)
+        df = client.post(
+            {"content": "arm", "format": "csv"},
+            output_file=out_path,
+            empty_columns=("arm_num", "name"),
+        )
 
     assert isinstance(df, pd.DataFrame)
     assert list(df.columns) == ["arm_num", "name"]
@@ -69,13 +68,13 @@ def test_client_post_apirequest_csv_with_empty_columns_and_output_file(tmp_path:
 def test_client_post_file_upload():
     client = Client("https://example.com/api/", "token")
 
-    req = APIRequest(
-        payload={"content": "file", "action": "import", "record": "1", "field": "doc"},
-        response_type="empty",
-    )
     fake_file = mock_open(read_data=b"file-bytes")
     with patch("builtins.open", fake_file), patch("requests.post", return_value=_mock_ok_response(text="")) as mock_post:
-        res = client.post(req, file_path="upload.pdf")
+        res = client.post(
+            {"content": "file", "action": "import", "record": "1", "field": "doc"},
+            response_type="empty",
+            file_path="upload.pdf",
+        )
 
     assert res is None
     fake_file.assert_called_once_with("upload.pdf", "rb")

@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
 import logging
 import os
-from typing import Any, Dict, Mapping, Optional, Tuple, Union
+from typing import Any, Dict, Mapping, Optional, Sequence, Tuple, Union
 
 import requests
 
@@ -12,13 +11,6 @@ from .handler import ResponseType, check_response, extract_download_filename, pa
 logger = logging.getLogger(__name__)
 
 TimeoutType = Optional[Union[float, Tuple[float, float]]]
-
-
-@dataclass(frozen=True)
-class APIRequest:
-    payload: Dict[str, Any]
-    response_type: ResponseType
-    empty_columns: Tuple[str, ...] = ()
 
 
 class Client:
@@ -37,24 +29,28 @@ class Client:
 
     def post(
         self,
-        request: Union[APIRequest, Mapping[str, Any]],
+        data: Mapping[str, Any],
         pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None,
         *,
+        response_type: Optional[ResponseType] = None,
         file_path: Optional[Union[str, os.PathLike[str]]] = None,
         output_file: Optional[Union[str, os.PathLike[str]]] = None,
+        empty_columns: Sequence[str] = (),
     ) -> Any:
         """Execute a REDCap API POST request, optionally saving raw output, and parse the response."""
-        if not isinstance(request, APIRequest):
-            fmt = request.get("format")
-            if fmt == "csv" and request.get("returnContent") == "ids":
-                inferred: ResponseType = "json"
-            elif fmt == "csv" and "data" in request:
-                inferred = "text"
+        resolved_type: ResponseType
+        if response_type is not None:
+            resolved_type = response_type
+        else:
+            fmt = data.get("format")
+            if fmt == "csv" and data.get("returnContent") == "ids":
+                resolved_type = "json"
+            elif fmt == "csv" and "data" in data:
+                resolved_type = "text"
             else:
-                inferred = fmt if fmt in ("json", "csv") else "text"
-            request = APIRequest(dict(request), inferred)
+                resolved_type = fmt if fmt in ("json", "csv") else "text"
 
-        payload: Dict[str, Any] = dict(request.payload)
+        payload: Dict[str, Any] = dict(data)
         payload["token"] = self.token
         payload.setdefault("returnFormat", "json")
 
@@ -65,19 +61,19 @@ class Client:
             write_output_file(
                 response,
                 output_file,
-                binary=(request.response_type == "bytes"),
+                binary=(resolved_type == "bytes"),
             )
 
         return parse_response(
             response,
-            request.response_type,
+            resolved_type,
             pd_read_csv_kwargs=pd_read_csv_kwargs,
-            empty_columns=request.empty_columns,
+            empty_columns=empty_columns,
         )
 
     def text_api(self, data: Mapping[str, Any]) -> str:
         """Legacy helper for v1 RedcapClient methods (removed in PR #2)."""
-        return self.post(APIRequest(dict(data), "text"))
+        return self.post(data, response_type="text")
 
     def file_download_api(self, data: Mapping[str, Any], file_dictionary: str = "") -> requests.Response:
         """Legacy helper for v1 RedcapClient file download methods (removed in PR #2)."""
