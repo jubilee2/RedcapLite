@@ -5,9 +5,9 @@ name: Python application
 
 on:
   push:
-    branches: [ "main", "v3" ]
+    branches: [ "main" ]
   pull_request:
-    branches: [ "main", "v3" ]
+    branches: [ "main" ]
   schedule:
     - cron: "30 5 * * *"
 
