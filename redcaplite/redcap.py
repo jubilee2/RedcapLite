@@ -226,7 +226,14 @@ class RedcapClient(Client):
             The response from the API containing the file data.
         """
         return self.post(
-            api.get_file({"record": record, "field": field, "event": event, "repeat_instance": repeat_instance}),
+            api.get_file(
+                {
+                    "record": record,
+                    "field": field,
+                    "event": event,
+                    "repeat_instance": repeat_instance,
+                }
+            ),
             output_file=output_file,
         )
 
@@ -252,7 +259,14 @@ class RedcapClient(Client):
             The response from the API after uploading the file.
         """
         return self.post(
-            api.import_file({"record": record, "field": field, "event": event, "repeat_instance": repeat_instance}),
+            api.import_file(
+                {
+                    "record": record,
+                    "field": field,
+                    "event": event,
+                    "repeat_instance": repeat_instance,
+                }
+            ),
             file_path=file_path,
         )
 
@@ -275,7 +289,16 @@ class RedcapClient(Client):
         Returns:
             The response from the API after deleting the file.
         """
-        return self.post(api.delete_file({"record": record, "field": field, "event": event, "repeat_instance": repeat_instance}))
+        return self.post(
+            api.delete_file(
+                {
+                    "record": record,
+                    "field": field,
+                    "event": event,
+                    "repeat_instance": repeat_instance,
+                }
+            )
+        )
 
     # file_repository
     def create_folder_file_repository(
@@ -297,7 +320,16 @@ class RedcapClient(Client):
         Returns:
             The response from the API after creating the folder.
         """
-        return self.post(api.create_folder_file_repository({"name": name, "folder_id": folder_id, "dag_id": dag_id, "role_id": role_id}))
+        return self.post(
+            api.create_folder_file_repository(
+                {
+                    "name": name,
+                    "folder_id": folder_id,
+                    "dag_id": dag_id,
+                    "role_id": role_id,
+                }
+            )
+        )
 
     def list_file_repository(self, folder_id: Optional[int | str] = None, format: ExportFormat = "json", pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None) -> Union[List[Dict[str, Any]], pd.DataFrame]:
         """
@@ -387,7 +419,16 @@ class RedcapClient(Client):
             The response from the API containing the PDF file data.
         """
         return self.post(
-            api.export_pdf({"record": record, "event": event, "instrument": instrument, "repeat_instance": repeat_instance, "allRecords": allRecords, "compactDisplay": compactDisplay}),
+            api.export_pdf(
+                {
+                    "record": record,
+                    "event": event,
+                    "instrument": instrument,
+                    "repeat_instance": repeat_instance,
+                    "allRecords": allRecords,
+                    "compactDisplay": compactDisplay,
+                }
+            ),
             output_file=output_file,
         )
 
@@ -458,7 +499,17 @@ class RedcapClient(Client):
             The response from the API containing the log data.
         """
         return self.post(
-            api.get_logs({"format": format, "logtype": logtype, "user": user, "record": record, "dag": dag, "beginTime": beginTime, "endTime": endTime}),
+            api.get_logs(
+                {
+                    "format": format,
+                    "logtype": logtype,
+                    "user": user,
+                    "record": record,
+                    "dag": dag,
+                    "beginTime": beginTime,
+                    "endTime": endTime,
+                }
+            ),
             pd_read_csv_kwargs=pd_read_csv_kwargs,
             output_file=output_file,
         )
@@ -512,7 +563,13 @@ class RedcapClient(Client):
         read_csv_kwargs['keep_default_na'] = read_csv_kwargs.get('keep_default_na', False)
 
         return self.post(
-            api.get_metadata({"fields": fields, "forms": forms, "format": format}),
+            api.get_metadata(
+                {
+                    "fields": fields,
+                    "forms": forms,
+                    "format": format,
+                }
+            ),
             pd_read_csv_kwargs=read_csv_kwargs,
             output_file=output_file,
         )
@@ -585,7 +642,18 @@ class RedcapClient(Client):
             The response from the API containing the project XML.
         """
         return self.post(
-            api.get_project_xml({"returnMetadataOnly": returnMetadataOnly, "records": records, "fields": fields, "events": events, "exportSurveyFields": exportSurveyFields, "exportDataAccessGroups": exportDataAccessGroups, "filterLogic": filterLogic, "exportFiles": exportFiles}),
+            api.get_project_xml(
+                {
+                    "returnMetadataOnly": returnMetadataOnly,
+                    "records": records,
+                    "fields": fields,
+                    "events": events,
+                    "exportSurveyFields": exportSurveyFields,
+                    "exportDataAccessGroups": exportDataAccessGroups,
+                    "filterLogic": filterLogic,
+                    "exportFiles": exportFiles,
+                }
+            ),
             output_file=output_file,
         )
 
@@ -650,7 +718,26 @@ class RedcapClient(Client):
         """
         read_csv_kwargs = _merge_csv_kwargs(pd_read_csv_kwargs, csv_delimiter=csvDelimiter, decimal_character=decimalCharacter)
         return self.post(
-            api.export_records({"format": format, "records": records, "fields": fields, "forms": forms, "events": events, "rawOrLabel": rawOrLabel, "rawOrLabelHeaders": rawOrLabelHeaders, "exportCheckboxLabel": exportCheckboxLabel, "exportSurveyFields": exportSurveyFields, "exportDataAccessGroups": exportDataAccessGroups, "filterLogic": filterLogic, "dateRangeBegin": dateRangeBegin, "dateRangeEnd": dateRangeEnd, "csvDelimiter": csvDelimiter, "decimalCharacter": decimalCharacter, "exportBlankForGrayFormStatus": exportBlankForGrayFormStatus}),
+            api.export_records(
+                {
+                    "format": format,
+                    "records": records,
+                    "fields": fields,
+                    "forms": forms,
+                    "events": events,
+                    "rawOrLabel": rawOrLabel,
+                    "rawOrLabelHeaders": rawOrLabelHeaders,
+                    "exportCheckboxLabel": exportCheckboxLabel,
+                    "exportSurveyFields": exportSurveyFields,
+                    "exportDataAccessGroups": exportDataAccessGroups,
+                    "filterLogic": filterLogic,
+                    "dateRangeBegin": dateRangeBegin,
+                    "dateRangeEnd": dateRangeEnd,
+                    "csvDelimiter": csvDelimiter,
+                    "decimalCharacter": decimalCharacter,
+                    "exportBlankForGrayFormStatus": exportBlankForGrayFormStatus,
+                }
+            ),
             pd_read_csv_kwargs=read_csv_kwargs,
             output_file=output_file,
         )
@@ -682,7 +769,20 @@ class RedcapClient(Client):
         Returns:
             The response from the API after importing the records.
         """
-        return self.post(api.import_records({"data": data, "format": format, "returnContent": returnContent, "overwriteBehavior": overwriteBehavior, "forceAutoNumber": forceAutoNumber, "backgroundProcess": backgroundProcess, "dateFormat": dateFormat, "csvDelimiter": csvDelimiter}))
+        return self.post(
+            api.import_records(
+                {
+                    "data": data,
+                    "format": format,
+                    "returnContent": returnContent,
+                    "overwriteBehavior": overwriteBehavior,
+                    "forceAutoNumber": forceAutoNumber,
+                    "backgroundProcess": backgroundProcess,
+                    "dateFormat": dateFormat,
+                    "csvDelimiter": csvDelimiter,
+                }
+            )
+        )
 
     def delete_records(
         self,
@@ -707,7 +807,18 @@ class RedcapClient(Client):
         Returns:
             The response from the API after deleting the records.
         """
-        return self.post(api.delete_records({"records": records, "arm": arm, "instrument": instrument, "event": event, "repeat_instance": repeat_instance, "delete_logging": delete_logging}))
+        return self.post(
+            api.delete_records(
+                {
+                    "records": records,
+                    "arm": arm,
+                    "instrument": instrument,
+                    "event": event,
+                    "repeat_instance": repeat_instance,
+                    "delete_logging": delete_logging,
+                }
+            )
+        )
 
     def rename_record(
         self,
@@ -726,7 +837,15 @@ class RedcapClient(Client):
         Returns:
             The response from the API after renaming the record.
         """
-        return self.post(api.rename_record({"record": record, "new_record_name": new_record_name, "arm": arm}))
+        return self.post(
+            api.rename_record(
+                {
+                    "record": record,
+                    "new_record_name": new_record_name,
+                    "arm": arm,
+                }
+            )
+        )
 
     def generate_next_record_name(self, output_file: Optional[PathLike] = None) -> str:
         """
@@ -790,7 +909,17 @@ class RedcapClient(Client):
         """
         read_csv_kwargs = _merge_csv_kwargs(pd_read_csv_kwargs, csv_delimiter=csvDelimiter, decimal_character=decimalCharacter)
         return self.post(
-            api.get_report({"report_id": report_id, "format": format, "rawOrLabel": rawOrLabel, "rawOrLabelHeaders": rawOrLabelHeaders, "exportCheckboxLabel": exportCheckboxLabel, "csvDelimiter": csvDelimiter, "decimalCharacter": decimalCharacter}),
+            api.get_report(
+                {
+                    "report_id": report_id,
+                    "format": format,
+                    "rawOrLabel": rawOrLabel,
+                    "rawOrLabelHeaders": rawOrLabelHeaders,
+                    "exportCheckboxLabel": exportCheckboxLabel,
+                    "csvDelimiter": csvDelimiter,
+                    "decimalCharacter": decimalCharacter,
+                }
+            ),
             pd_read_csv_kwargs=read_csv_kwargs,
             output_file=output_file,
         )
@@ -826,7 +955,17 @@ class RedcapClient(Client):
         Returns:
             str: The survey link URL.
         """
-        return self.post(api.get_survey_link({"record": record, "instrument": instrument, "event": event, "repeat_instance": repeat_instance}), output_file=output_file)
+        return self.post(
+            api.get_survey_link(
+                {
+                    "record": record,
+                    "instrument": instrument,
+                    "event": event,
+                    "repeat_instance": repeat_instance,
+                }
+            ),
+            output_file=output_file,
+        )
 
     def get_participant_list(
         self,
@@ -849,7 +988,13 @@ class RedcapClient(Client):
             The participant list in the specified format.
         """
         return self.post(
-            api.get_participant_list({"instrument": instrument, "event": event, "format": format}),
+            api.get_participant_list(
+                {
+                    "instrument": instrument,
+                    "event": event,
+                    "format": format,
+                }
+            ),
             pd_read_csv_kwargs=pd_read_csv_kwargs,
             output_file=output_file,
         )
@@ -868,7 +1013,14 @@ class RedcapClient(Client):
         Returns:
             str: The survey queue link URL.
         """
-        return self.post(api.get_survey_queue_link({"record": record}), output_file=output_file)
+        return self.post(
+            api.get_survey_queue_link(
+                {
+                    "record": record,
+                }
+            ),
+            output_file=output_file,
+        )
 
     def get_survey_return_code(
         self,
@@ -890,7 +1042,17 @@ class RedcapClient(Client):
         Returns:
             str: The survey return code.
         """
-        return self.post(api.get_survey_return_code({"record": record, "instrument": instrument, "event": event, "repeat_instance": repeat_instance}), output_file=output_file)
+        return self.post(
+            api.get_survey_return_code(
+                {
+                    "record": record,
+                    "instrument": instrument,
+                    "event": event,
+                    "repeat_instance": repeat_instance,
+                }
+            ),
+            output_file=output_file,
+        )
 
     # user
     def get_users(self, format: ExportFormat = "json", pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None) -> Union[List[Dict[str, Any]], pd.DataFrame]:
