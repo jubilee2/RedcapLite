@@ -1,5 +1,5 @@
 from typing import Any
-from .utils import APIRequest, ExportFormat, ImportFormat, export_response_type, json_data_formatter, optional_field
+from .utils import APIRequest, ExportFormat, ImportFormat, json_data_formatter, optional_field
 
 
 @optional_field('format', 'json')
@@ -7,7 +7,7 @@ def get_user_role_mappings(format: ExportFormat = 'json') -> APIRequest:
     new_data = {
         'content': 'userRoleMapping',
     }
-    return APIRequest(new_data, export_response_type(format))
+    return APIRequest(new_data)
 
 
 @json_data_formatter

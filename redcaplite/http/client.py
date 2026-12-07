@@ -6,7 +6,7 @@ from typing import Any, Dict, Mapping, Optional, Sequence, Tuple, Union
 
 import requests
 
-from redcaplite.api.utils import APIRequest, ResponseType, export_response_type
+from redcaplite.api.utils import APIRequest, ResponseType
 from .handler import check_response, parse_response, write_output_file
 
 logger = logging.getLogger(__name__)
@@ -39,23 +39,22 @@ class Client:
         empty_columns: Optional[Sequence[str]] = None,
     ) -> Any:
         """Execute a REDCap API POST request, optionally saving raw output, and parse the response."""
-        raw_payload: Mapping[str, Any]
         if isinstance(request, APIRequest):
-            raw_payload = request.payload
-            resolved_type: ResponseType = (
-                response_type if response_type is not None else request.response_type
-            )
+            raw_payload: Mapping[str, Any] = request.payload
+            explicit_type = response_type if response_type is not None else request.response_type
             resolved_empty_cols: Sequence[str] = (
                 empty_columns if empty_columns is not None else request.empty_columns
             )
         else:
             raw_payload = request
-            resolved_type = (
-                response_type
-                if response_type is not None
-                else export_response_type(str(raw_payload.get("format", "text")))
-            )
+            explicit_type = response_type
             resolved_empty_cols = empty_columns if empty_columns is not None else ()
+
+        if explicit_type is not None:
+            resolved_type: ResponseType = explicit_type
+        else:
+            fmt = raw_payload.get("format")
+            resolved_type = "json" if fmt == "json" else ("csv" if fmt == "csv" else "text")
 
         payload: Dict[str, Any] = dict(raw_payload)
         payload["token"] = self.token

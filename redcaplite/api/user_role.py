@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from typing import Any
-from .utils import APIRequest, ExportFormat, ImportFormat, export_response_type, json_data_formatter, field_to_index, optional_field
+from .utils import APIRequest, ExportFormat, ImportFormat, json_data_formatter, field_to_index, optional_field
 
 
 @optional_field('format', 'json')
@@ -10,7 +10,7 @@ def get_user_roles(format: ExportFormat = 'json') -> APIRequest:
     new_data = {
         'content': 'userRole',
     }
-    return APIRequest(new_data, export_response_type(format))
+    return APIRequest(new_data)
 
 
 @json_data_formatter

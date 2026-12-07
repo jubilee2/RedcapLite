@@ -20,7 +20,7 @@ R = TypeVar('R', 'APIRequest', Dict[str, Any])
 @dataclass(frozen=True)
 class APIRequest:
     payload: Dict[str, Any]
-    response_type: ResponseType = 'json'
+    response_type: Optional[ResponseType] = None
     empty_columns: Tuple[str, ...] = ()
 
 
@@ -47,14 +47,6 @@ def serialize_data(
     if isinstance(data, (dict, list)):
         return json.dumps(data), 'json'
     return data, default_format
-
-
-def export_response_type(format_value: str) -> ResponseType:
-    if format_value == 'json':
-        return 'json'
-    if format_value == 'csv':
-        return 'csv'
-    return 'text'
 
 
 @overload

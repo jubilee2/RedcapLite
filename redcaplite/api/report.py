@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from typing import Literal, Optional
-from .utils import APIRequest, ExportFormat, export_response_type, optional_field, require_field
+from .utils import APIRequest, ExportFormat, optional_field, require_field
 
 
 @optional_field('format', 'csv')
@@ -23,4 +23,4 @@ def get_report(
     new_data = {
         'content': 'report',
     }
-    return APIRequest(new_data, export_response_type(format))
+    return APIRequest(new_data)

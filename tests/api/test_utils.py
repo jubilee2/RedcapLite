@@ -7,7 +7,6 @@ from redcaplite.api.schemas import CSV_EMPTY_SCHEMAS, get_empty_csv_columns
 from redcaplite.api.utils import (
     APIRequest,
     data_formatter,
-    export_response_type,
     field_to_index,
     optional_field,
     require_field,
@@ -41,7 +40,7 @@ def test_upgraded_decorators_preserve_signature_and_types():
     @field_to_index('records')
     @field_to_index('fields')
     def sample_endpoint(data, record, records=None, fields=None, override=None, format='csv') -> APIRequest:
-        return APIRequest({'content': 'record'}, export_response_type(format))
+        return APIRequest({'content': 'record'})
 
     assert list(inspect.signature(sample_endpoint).parameters) == [
         'data', 'record', 'records', 'fields', 'override', 'format'
@@ -90,10 +89,7 @@ def test_decorators_validation_errors():
             return {'content': 'arm'}
 
 
-def test_export_response_type_and_schemas():
-    assert export_response_type('json') == 'json'
-    assert export_response_type('csv') == 'csv'
-    assert export_response_type('xml') == 'text'
+def test_empty_csv_schemas():
     assert get_empty_csv_columns('get_dags') == ('data_access_group_name', 'unique_group_name', 'data_access_group_id')
     assert get_empty_csv_columns('nonexistent') == ()
     assert get_empty_csv_columns('get_users') == ()

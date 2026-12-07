@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from datetime import datetime
 from typing import Any, Literal, Optional
-from .utils import APIRequest, ResponseType, data_formatter, export_response_type, field_to_index, optional_field, require_field
+from .utils import APIRequest, ResponseType, data_formatter, field_to_index, optional_field, require_field
 
 RecordExportFormat = Literal['json', 'csv', 'xml', 'odm']
 RecordImportFormat = Literal['json', 'csv', 'xml', 'odm']
@@ -61,7 +61,7 @@ def export_records(
         'action': 'export',
         'type': type,
     }
-    return APIRequest(new_data, export_response_type(format))
+    return APIRequest(new_data)
 
 
 @data_formatter

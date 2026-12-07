@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Literal, Optional
 from .schemas import get_empty_csv_columns
-from .utils import APIRequest, ExportFormat, export_response_type, optional_field
+from .utils import APIRequest, ExportFormat, optional_field
 
 LogType = Literal[
     'export', 'manage', 'user', 'record', 'record_add', 'record_edit', 'record_delete', 'lock_record', 'page_view'
@@ -29,4 +29,4 @@ def get_logs(
     new_data = {
         'content': 'log'
     }
-    return APIRequest(new_data, export_response_type(format), get_empty_csv_columns('get_logs'))
+    return APIRequest(new_data, empty_columns=get_empty_csv_columns('get_logs'))

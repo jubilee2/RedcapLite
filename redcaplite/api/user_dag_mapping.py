@@ -1,6 +1,6 @@
 from typing import Any
 from .schemas import get_empty_csv_columns
-from .utils import APIRequest, ExportFormat, ImportFormat, export_response_type, json_data_formatter, optional_field
+from .utils import APIRequest, ExportFormat, ImportFormat, json_data_formatter, optional_field
 
 
 @optional_field('format', 'json')
@@ -8,7 +8,7 @@ def get_user_dag_mappings(format: ExportFormat = 'json') -> APIRequest:
     new_data = {
         'content': 'userDagMapping',
     }
-    return APIRequest(new_data, export_response_type(format), get_empty_csv_columns('get_user_dag_mappings'))
+    return APIRequest(new_data, empty_columns=get_empty_csv_columns('get_user_dag_mappings'))
 
 
 @json_data_formatter

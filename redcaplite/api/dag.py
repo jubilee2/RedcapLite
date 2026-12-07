@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import Any
 from .schemas import get_empty_csv_columns
-from .utils import APIRequest, ExportFormat, ImportFormat, export_response_type, json_data_formatter, field_to_index, optional_field, require_field
+from .utils import APIRequest, ExportFormat, ImportFormat, json_data_formatter, field_to_index, optional_field, require_field
 
 
 @optional_field('format', 'json')
@@ -11,7 +11,7 @@ def get_dags(format: ExportFormat = 'json') -> APIRequest:
     new_data = {
         'content': 'dag',
     }
-    return APIRequest(new_data, export_response_type(format), get_empty_csv_columns('get_dags'))
+    return APIRequest(new_data, empty_columns=get_empty_csv_columns('get_dags'))
 
 
 @json_data_formatter

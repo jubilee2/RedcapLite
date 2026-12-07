@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from typing import Optional
-from .utils import APIRequest, ExportFormat, export_response_type, optional_field, require_field
+from .utils import APIRequest, ExportFormat, optional_field, require_field
 
 
 @require_field('name')
@@ -29,7 +29,7 @@ def list_file_repository(folder_id: Optional[int | str] = None, format: ExportFo
         'content': 'fileRepository',
         'action': 'list',
     }
-    return APIRequest(new_data, export_response_type(format))
+    return APIRequest(new_data)
 
 
 @require_field('doc_id')

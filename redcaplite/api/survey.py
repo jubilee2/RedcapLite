@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Optional
 from .schemas import get_empty_csv_columns
-from .utils import APIRequest, ExportFormat, export_response_type, optional_field, require_field
+from .utils import APIRequest, ExportFormat, optional_field, require_field
 
 
 @require_field('record')
@@ -32,7 +32,7 @@ def get_participant_list(
     new_data = {
         'content': 'participantList'
     }
-    return APIRequest(new_data, export_response_type(format), get_empty_csv_columns('get_participant_list'))
+    return APIRequest(new_data, empty_columns=get_empty_csv_columns('get_participant_list'))
 
 
 @require_field('record')
