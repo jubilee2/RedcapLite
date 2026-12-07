@@ -1,12 +1,11 @@
-from typing import Optional
 from .schemas import get_empty_csv_columns
-from .utils import APIRequest, ExportFormat, optional_field
+from .utils import APIRequest, optional_field
 
 
 @optional_field('format', 'json')
 @optional_field('field')
-def get_field_names(field: Optional[str] = None, format: ExportFormat = 'json') -> APIRequest:
+def get_field_names(data):
     new_data = {
         'content': 'exportFieldNames',
     }
-    return APIRequest(new_data, format, get_empty_csv_columns('get_field_names'))
+    return APIRequest(new_data, data.get('format') or 'json', get_empty_csv_columns('get_field_names'))

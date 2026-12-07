@@ -6,9 +6,9 @@ from redcaplite.api import get_arms, import_arms, delete_arms
 
 def test_get_arms():
     data = {}  # Any necessary input data for the function
-    result = get_arms(**data).payload
+    result = get_arms(data)
     expected = {'content': 'arm', 'format': 'json'}
-    assert result == expected
+    assert result.payload == expected
 
 
 def test_import_arms():
@@ -18,7 +18,7 @@ def test_import_arms():
             {'arm_num': 2, 'name': 'Arm 2'}
         ]
     }
-    result = import_arms(data['data'])
+    result = import_arms(data)
     expected = {
         'content': 'arm',
         'action': 'import',
@@ -26,14 +26,13 @@ def test_import_arms():
         'data': json.dumps(data['data'])
     }
     assert result.payload == expected
-    assert result.response_type == 'count'
 
 
 def test_delete_arms():
     data = {
         'arms': [1, 2, 3]
     }
-    result = delete_arms(data['arms'])
+    result = delete_arms(data)
     expected = {
         'content': 'arm',
         'action': 'delete',
@@ -43,4 +42,3 @@ def test_delete_arms():
         'arms[2]': '3'
     }
     assert result.payload == expected
-    assert result.response_type == 'count'

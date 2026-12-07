@@ -1,6 +1,3 @@
-from __future__ import annotations
-
-from typing import Optional
 from .utils import APIRequest, optional_field, require_field
 
 
@@ -8,7 +5,7 @@ from .utils import APIRequest, optional_field, require_field
 @require_field('field')
 @optional_field('event')
 @optional_field('repeat_instance')
-def get_file(record: str | int, field: str, event: Optional[str] = None, repeat_instance: Optional[int] = None) -> APIRequest:
+def get_file(data):
     new_data = {
         'content': 'file',
         'action': 'export',
@@ -20,7 +17,7 @@ def get_file(record: str | int, field: str, event: Optional[str] = None, repeat_
 @require_field('field')
 @optional_field('event')
 @optional_field('repeat_instance')
-def import_file(record: str | int, field: str, event: Optional[str] = None, repeat_instance: Optional[int] = None) -> APIRequest:
+def import_file(data):
     new_data = {
         'content': 'file',
         'action': 'import',
@@ -32,7 +29,7 @@ def import_file(record: str | int, field: str, event: Optional[str] = None, repe
 @require_field('field')
 @optional_field('event')
 @optional_field('repeat_instance')
-def delete_file(record: str | int, field: str, event: Optional[str] = None, repeat_instance: Optional[int] = None) -> APIRequest:
+def delete_file(data):
     new_data = {
         'content': 'file',
         'action': 'delete',

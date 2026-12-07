@@ -1,22 +1,18 @@
-from __future__ import annotations
-
-from collections.abc import Iterable
-from typing import Any, Literal, Optional
-from .utils import APIRequest, ExportFormat, ImportFormat, json_data_formatter, field_to_index, optional_field
+from .utils import APIRequest, json_data_formatter, field_to_index, optional_field
 
 
 @optional_field('format', 'json')
 @field_to_index('arms')
-def get_events(arms: Optional[Iterable[int | str]] = None, format: ExportFormat = 'json') -> APIRequest:
+def get_events(data):
     new_data = {
         'content': 'event',
     }
-    return APIRequest(new_data, format)
+    return APIRequest(new_data, data.get('format') or 'json')
 
 
 @json_data_formatter
 @optional_field('override')
-def import_events(data: Any, override: Optional[Literal[0, 1]] = None, format: ImportFormat = 'json') -> APIRequest:
+def import_events(data):
     new_data = {
         'content': 'event',
         'action': 'import',
@@ -25,7 +21,7 @@ def import_events(data: Any, override: Optional[Literal[0, 1]] = None, format: I
 
 
 @field_to_index('events', True)
-def delete_events(events: Iterable[str]) -> APIRequest:
+def delete_events(data):
     new_data = {
         'content': 'event',
         'action': 'delete',

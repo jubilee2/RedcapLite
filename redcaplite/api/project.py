@@ -1,13 +1,9 @@
-from __future__ import annotations
-
-from collections.abc import Iterable
-from typing import Any, Optional
-from .utils import APIRequest, ExportFormat, ImportFormat, json_data_formatter, field_to_index, optional_field
+from .utils import APIRequest, json_data_formatter, field_to_index, optional_field
 
 
 @json_data_formatter
 @optional_field('odm')
-def create_project(data: Any, odm: Optional[str] = None, format: ImportFormat = 'json') -> APIRequest:
+def create_project(data):
     new_data = {
         'content': 'project',
     }
@@ -15,7 +11,7 @@ def create_project(data: Any, odm: Optional[str] = None, format: ImportFormat = 
 
 
 @json_data_formatter
-def import_project_settings(data: Any, format: ImportFormat = 'json') -> APIRequest:
+def import_project_settings(data):
     new_data = {
         'content': 'project_settings',
     }
@@ -23,11 +19,11 @@ def import_project_settings(data: Any, format: ImportFormat = 'json') -> APIRequ
 
 
 @optional_field('format', 'json')
-def get_project(format: ExportFormat = 'json') -> APIRequest:
+def get_project(data):
     new_data = {
         'content': 'project',
     }
-    return APIRequest(new_data, format)
+    return APIRequest(new_data, data.get('format') or 'json')
 
 
 @optional_field('returnMetadataOnly')
@@ -38,16 +34,7 @@ def get_project(format: ExportFormat = 'json') -> APIRequest:
 @optional_field('exportDataAccessGroups')
 @optional_field('filterLogic')
 @optional_field('exportFiles')
-def get_project_xml(
-    returnMetadataOnly: bool = False,
-    records: Optional[Iterable[str | int]] = None,
-    fields: Optional[Iterable[str]] = None,
-    events: Optional[Iterable[str]] = None,
-    exportSurveyFields: bool = False,
-    exportDataAccessGroups: bool = False,
-    filterLogic: Optional[str] = None,
-    exportFiles: bool = False,
-) -> APIRequest:
+def get_project_xml(data):
     new_data = {
         'content': 'project_xml',
         'format': 'xml',

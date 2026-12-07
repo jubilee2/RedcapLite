@@ -1,7 +1,7 @@
 from .utils import APIRequest
 
 
-def get_version() -> APIRequest:
+def get_version(data=None):
     new_data = {
         'content': 'version'
     }

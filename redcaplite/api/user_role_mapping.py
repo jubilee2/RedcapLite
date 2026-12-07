@@ -1,17 +1,16 @@
-from typing import Any
-from .utils import APIRequest, ExportFormat, ImportFormat, json_data_formatter, optional_field
+from .utils import APIRequest, json_data_formatter, optional_field
 
 
 @optional_field('format', 'json')
-def get_user_role_mappings(format: ExportFormat = 'json') -> APIRequest:
+def get_user_role_mappings(data):
     new_data = {
         'content': 'userRoleMapping',
     }
-    return APIRequest(new_data, format)
+    return APIRequest(new_data, data.get('format') or 'json')
 
 
 @json_data_formatter
-def import_user_role_mappings(data: Any, format: ImportFormat = 'json') -> APIRequest:
+def import_user_role_mappings(data):
     new_data = {
         'content': 'userRoleMapping',
         'action': 'import',

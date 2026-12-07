@@ -1,5 +1,4 @@
 from datetime import date, datetime
-import inspect
 import pandas as pd
 import pytest
 
@@ -33,19 +32,22 @@ def test_serialize_value_and_data():
         serialize_data(None)
 
 
-def test_upgraded_decorators_preserve_signature_and_types():
+def test_decorators_with_dict_input_and_apirequest():
     @data_formatter
     @require_field('record')
     @optional_field('override')
     @field_to_index('records')
     @field_to_index('fields')
-    def sample_endpoint(data, record, records=None, fields=None, override=None, format='csv') -> APIRequest:
+    def sample_endpoint(data) -> APIRequest:
         return APIRequest({'content': 'record'}, 'json')
 
-    assert list(inspect.signature(sample_endpoint).parameters) == [
-        'data', 'record', 'records', 'fields', 'override', 'format'
-    ]
-    req = sample_endpoint([{'a': 1}], '101', pd.Series([1, 2]), (f for f in ['id', 'age']), override=True)
+    req = sample_endpoint({
+        'data': [{'a': 1}],
+        'record': '101',
+        'records': pd.Series([1, 2]),
+        'fields': (f for f in ['id', 'age']),
+        'override': True,
+    })
     assert req.payload == {
         'content': 'record',
         'records[0]': '1',
@@ -58,35 +60,27 @@ def test_upgraded_decorators_preserve_signature_and_types():
         'format': 'json',
     }
 
-    @field_to_index('arms')
-    def arms_endpoint(arms=None) -> APIRequest:
-        return APIRequest({'content': 'arm'}, 'json')
-
-    assert arms_endpoint([1, 2]).payload == {'content': 'arm', 'arms[0]': '1', 'arms[1]': '2'}
-
 
 def test_decorators_validation_errors():
     @field_to_index('arms', True)
-    def req_arms(arms) -> APIRequest:
+    def req_arms(data) -> APIRequest:
         return APIRequest({'content': 'arm'}, 'json')
 
     @require_field('record')
-    def req_record(record) -> APIRequest:
+    def req_record(data) -> APIRequest:
         return APIRequest({'content': 'file'}, 'empty')
 
     for bad_input in ('101', b'101', {'0': '101'}, 101):
         with pytest.raises(TypeError, match="must be an iterable"):
-            req_arms(bad_input)
+            req_arms({'arms': bad_input})
     with pytest.raises(ValueError, match="must not be empty"):
-        req_arms([])
+        req_arms({'arms': []})
     with pytest.raises(ValueError, match="must not be None"):
-        req_arms(None)
+        req_arms({})
+    with pytest.raises(KeyError):
+        req_record({})
     with pytest.raises(ValueError, match="Required parameter 'record'"):
-        req_record(None)
-    with pytest.raises(ValueError, match="target parameter not found"):
-        @field_to_index('missing')
-        def _bad(arms=None) -> APIRequest:
-            return APIRequest({'content': 'arm'}, 'json')
+        req_record({'record': None})
 
 
 def test_empty_csv_schemas():

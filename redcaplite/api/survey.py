@@ -1,20 +1,12 @@
-from __future__ import annotations
-
-from typing import Optional
 from .schemas import get_empty_csv_columns
-from .utils import APIRequest, ExportFormat, optional_field, require_field
+from .utils import APIRequest, optional_field, require_field
 
 
 @require_field('record')
 @require_field('instrument')
 @optional_field('event')
 @optional_field('repeat_instance')
-def get_survey_link(
-    record: str | int,
-    instrument: str,
-    event: Optional[str] = None,
-    repeat_instance: Optional[int] = None,
-) -> APIRequest:
+def get_survey_link(data):
     new_data = {
         'content': 'surveyLink'
     }
@@ -24,19 +16,15 @@ def get_survey_link(
 @require_field('instrument')
 @optional_field('event')
 @optional_field('format', 'csv')
-def get_participant_list(
-    instrument: str,
-    event: Optional[str] = None,
-    format: ExportFormat = 'csv',
-) -> APIRequest:
+def get_participant_list(data):
     new_data = {
         'content': 'participantList'
     }
-    return APIRequest(new_data, format, get_empty_csv_columns('get_participant_list'))
+    return APIRequest(new_data, data.get('format') or 'csv', get_empty_csv_columns('get_participant_list'))
 
 
 @require_field('record')
-def get_survey_queue_link(record: str | int) -> APIRequest:
+def get_survey_queue_link(data):
     new_data = {
         'content': 'surveyQueueLink'
     }
@@ -47,12 +35,7 @@ def get_survey_queue_link(record: str | int) -> APIRequest:
 @require_field('instrument')
 @optional_field('event')
 @optional_field('repeat_instance')
-def get_survey_return_code(
-    record: str | int,
-    instrument: str,
-    event: Optional[str] = None,
-    repeat_instance: Optional[int] = None,
-) -> APIRequest:
+def get_survey_return_code(data):
     new_data = {
         'content': 'surveyReturnCode'
     }

@@ -1,7 +1,4 @@
-from __future__ import annotations
-
-from typing import Literal, Optional
-from .utils import APIRequest, ExportFormat, optional_field, require_field
+from .utils import APIRequest, optional_field, require_field
 
 
 @optional_field('format', 'csv')
@@ -11,16 +8,8 @@ from .utils import APIRequest, ExportFormat, optional_field, require_field
 @optional_field('rawOrLabelHeaders', 'raw')
 @optional_field('exportCheckboxLabel', 'false')
 @optional_field('decimalCharacter')
-def get_report(
-    report_id: int | str,
-    format: ExportFormat = 'csv',
-    rawOrLabel: Literal['raw', 'label'] = 'raw',
-    rawOrLabelHeaders: Literal['raw', 'label'] = 'raw',
-    exportCheckboxLabel: bool = False,
-    csvDelimiter: str = ',',
-    decimalCharacter: Optional[str] = None,
-) -> APIRequest:
+def get_report(data):
     new_data = {
         'content': 'report',
     }
-    return APIRequest(new_data, format)
+    return APIRequest(new_data, data.get('format') or 'csv')

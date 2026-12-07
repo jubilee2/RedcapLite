@@ -12,7 +12,7 @@ The format is based on Keep a Changelog, with entries listed in reverse chronolo
 
 ### Added
 - Introduced declarative `APIRequest(payload, response_type, empty_columns)` specifications in `redcaplite.api` to decouple REDCap request `format` parameters from HTTP response parsing.
-- Upgraded `@field_to_index`, `@optional_field`, `@require_field`, and `@json_data_formatter` (`@data_formatter`) decorators in `redcaplite.api` to preserve exact function signatures and static types (`ParamSpec`) for `APIRequest`-returning endpoint builders; `Client.post` now accepts only `APIRequest`.
+- Updated `@field_to_index`, `@optional_field`, `@require_field`, and `@json_data_formatter` (`@data_formatter`) decorators in `redcaplite.api` to return `APIRequest` with strict iterable/type validation and unified serialization (`datetime`, `date`, `bool`, `DataFrame`, `list`, `dict`); `Client.post` now accepts only `APIRequest`.
 - Added configurable `timeout` (default `60.0s`) on `Client` and `RedcapClient`.
 - Added optional `output_file` raw persistence across all text, JSON, CSV, XML, and binary download endpoints (`get_file`, `export_pdf`, `export_file_repository`).
 - Added centralized `CSV_EMPTY_SCHEMAS` so empty CSV responses on verified fixed-schema endpoints (`get_dags`, `get_user_dag_mappings`, `get_field_names`, `get_instruments`, `get_logs`, `get_metadata`, `get_participant_list`) return zero-row `DataFrame`s with expected columns.

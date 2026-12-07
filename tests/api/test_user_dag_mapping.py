@@ -3,8 +3,9 @@ from redcaplite.api import get_user_dag_mappings, import_user_dag_mappings
 
 
 def test_get_user_dag_mappings():
+    data = {}
     expected_result = {'content': 'userDagMapping', 'format': 'json'}
-    assert get_user_dag_mappings().payload == expected_result
+    assert get_user_dag_mappings(data).payload == expected_result
 
 
 def test_import_user_dag_mappings():
@@ -17,4 +18,4 @@ def test_import_user_dag_mappings():
         'format': 'json',
         'data': json.dumps(data['data'])
     }
-    assert import_user_dag_mappings(data['data']).payload == expected_result
+    assert import_user_dag_mappings(data).payload == expected_result

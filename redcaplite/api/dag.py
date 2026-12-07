@@ -1,21 +1,17 @@
-from __future__ import annotations
-
-from collections.abc import Iterable
-from typing import Any
 from .schemas import get_empty_csv_columns
-from .utils import APIRequest, ExportFormat, ImportFormat, json_data_formatter, field_to_index, optional_field, require_field
+from .utils import APIRequest, json_data_formatter, field_to_index, optional_field, require_field
 
 
 @optional_field('format', 'json')
-def get_dags(format: ExportFormat = 'json') -> APIRequest:
+def get_dags(data):
     new_data = {
         'content': 'dag',
     }
-    return APIRequest(new_data, format, get_empty_csv_columns('get_dags'))
+    return APIRequest(new_data, data.get('format') or 'json', get_empty_csv_columns('get_dags'))
 
 
 @json_data_formatter
-def import_dags(data: Any, format: ImportFormat = 'json') -> APIRequest:
+def import_dags(data):
     new_data = {
         'content': 'dag',
         'action': 'import',
@@ -24,7 +20,7 @@ def import_dags(data: Any, format: ImportFormat = 'json') -> APIRequest:
 
 
 @field_to_index('dags', True)
-def delete_dags(dags: Iterable[str]) -> APIRequest:
+def delete_dags(data):
     new_data = {
         'content': 'dag',
         'action': 'delete',
@@ -34,7 +30,7 @@ def delete_dags(dags: Iterable[str]) -> APIRequest:
 
 
 @require_field('dag')
-def switch_dag(dag: str) -> APIRequest:
+def switch_dag(data):
     new_data = {
         'content': 'dag',
         'action': 'switch',

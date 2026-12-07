@@ -1,10 +1,10 @@
 from .schemas import get_empty_csv_columns
-from .utils import APIRequest, ExportFormat, optional_field
+from .utils import APIRequest, optional_field
 
 
 @optional_field('format', 'json')
-def get_instruments(format: ExportFormat = 'json') -> APIRequest:
+def get_instruments(data):
     new_data = {
         'content': 'instrument',
     }
-    return APIRequest(new_data, format, get_empty_csv_columns('get_instruments'))
+    return APIRequest(new_data, data.get('format') or 'json', get_empty_csv_columns('get_instruments'))

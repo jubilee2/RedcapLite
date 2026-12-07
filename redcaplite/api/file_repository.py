@@ -1,19 +1,11 @@
-from __future__ import annotations
-
-from typing import Optional
-from .utils import APIRequest, ExportFormat, optional_field, require_field
+from .utils import APIRequest, optional_field, require_field
 
 
 @require_field('name')
 @optional_field('folder_id')
 @optional_field('dag_id')
 @optional_field('role_id')
-def create_folder_file_repository(
-    name: str,
-    folder_id: Optional[int | str] = None,
-    dag_id: Optional[int | str] = None,
-    role_id: Optional[int | str] = None,
-) -> APIRequest:
+def create_folder_file_repository(data):
     new_data = {
         'content': 'fileRepository',
         'action': 'createFolder',
@@ -24,16 +16,16 @@ def create_folder_file_repository(
 
 @optional_field('format', 'json')
 @optional_field('folder_id')
-def list_file_repository(folder_id: Optional[int | str] = None, format: ExportFormat = 'json') -> APIRequest:
+def list_file_repository(data):
     new_data = {
         'content': 'fileRepository',
         'action': 'list',
     }
-    return APIRequest(new_data, format)
+    return APIRequest(new_data, data.get('format') or 'json')
 
 
 @require_field('doc_id')
-def export_file_repository(doc_id: int | str) -> APIRequest:
+def export_file_repository(data):
     new_data = {
         'content': 'fileRepository',
         'action': 'export',
@@ -42,7 +34,7 @@ def export_file_repository(doc_id: int | str) -> APIRequest:
 
 
 @optional_field('folder_id')
-def import_file_repository(folder_id: Optional[int | str] = None) -> APIRequest:
+def import_file_repository(data):
     new_data = {
         'content': 'fileRepository',
         'action': 'import'
@@ -51,7 +43,7 @@ def import_file_repository(folder_id: Optional[int | str] = None) -> APIRequest:
 
 
 @require_field('doc_id')
-def delete_file_repository(doc_id: int | str) -> APIRequest:
+def delete_file_repository(data):
     new_data = {
         'content': 'fileRepository',
         'action': 'delete',

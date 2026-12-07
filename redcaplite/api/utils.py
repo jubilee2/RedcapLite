@@ -4,16 +4,13 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import date, datetime
 import functools
-import inspect
 import json
-from typing import Any, Callable, Dict, Literal, Optional, ParamSpec, Tuple
+from typing import Any, Callable, Dict, Literal, Optional, Tuple
 import pandas as pd
 
 ResponseType = Literal['json', 'csv', 'text', 'count', 'ids', 'empty', 'bytes', 'background']
 ExportFormat = Literal['json', 'csv']
 ImportFormat = Literal['json', 'csv']
-
-P = ParamSpec('P')
 
 
 @dataclass(frozen=True)
@@ -21,6 +18,9 @@ class APIRequest:
     payload: Dict[str, Any]
     response_type: ResponseType
     empty_columns: Tuple[str, ...] = ()
+
+
+EndpointBuilder = Callable[[Mapping[str, Any]], APIRequest]
 
 
 def serialize_value(value: Any) -> Any:
@@ -58,27 +58,16 @@ def _merge_payload(result: APIRequest, extra: Mapping[str, Any]) -> APIRequest:
     )
 
 
-def _check_param(func: Callable[..., Any], field: str, decorator_name: str) -> inspect.Signature:
-    sig = inspect.signature(func)
-    if field not in sig.parameters:
-        raise ValueError(f"@{decorator_name}('{field}') target parameter not found in {func.__name__}{sig}.")
-    return sig
-
-
-def data_formatter(func: Callable[P, APIRequest]) -> Callable[P, APIRequest]:
-    sig = _check_param(func, 'data', 'data_formatter')
-
+def data_formatter(func: EndpointBuilder) -> EndpointBuilder:
     @functools.wraps(func)
-    def wrapper(*args: P.args, **kwargs: P.kwargs) -> APIRequest:
-        bound = sig.bind(*args, **kwargs)
-        bound.apply_defaults()
-        result = func(*args, **kwargs)
-        fmt_arg = bound.arguments.get('format')
+    def wrapper(data: Mapping[str, Any]) -> APIRequest:
+        result = func(data)
+        fmt_arg = data.get('format')
         default_fmt = fmt_arg if fmt_arg is not None else result.payload.get('format', 'json')
         serialized, resolved_fmt = serialize_data(
-            bound.arguments.get('data'),
+            data.get('data'),
             default_format=default_fmt,
-            csv_delimiter=bound.arguments.get('csvDelimiter'),
+            csv_delimiter=data.get('csvDelimiter'),
         )
         return _merge_payload(result, {'data': serialized, 'format': resolved_fmt})
 
@@ -103,16 +92,12 @@ def _extract_indexed_entries(field: str, items: Any, *, required: bool) -> Dict[
     return {f"{field}[{index}]": str(item) for index, item in enumerate(item_list)}
 
 
-def field_to_index(field: str, required: bool = False) -> Callable[[Callable[P, APIRequest]], Callable[P, APIRequest]]:
-    def decorator(func: Callable[P, APIRequest]) -> Callable[P, APIRequest]:
-        sig = _check_param(func, field, 'field_to_index')
-
+def field_to_index(field: str, required: bool = False) -> Callable[[EndpointBuilder], EndpointBuilder]:
+    def decorator(func: EndpointBuilder) -> EndpointBuilder:
         @functools.wraps(func)
-        def wrapper(*args: P.args, **kwargs: P.kwargs) -> APIRequest:
-            bound = sig.bind(*args, **kwargs)
-            bound.apply_defaults()
-            indexed = _extract_indexed_entries(field, bound.arguments.get(field), required=required)
-            result = func(*args, **kwargs)
+        def wrapper(data: Mapping[str, Any]) -> APIRequest:
+            indexed = _extract_indexed_entries(field, data.get(field), required=required)
+            result = func(data)
             return _merge_payload(result, indexed)
 
         return wrapper
@@ -120,18 +105,16 @@ def field_to_index(field: str, required: bool = False) -> Callable[[Callable[P, 
     return decorator
 
 
-def require_field(field: str) -> Callable[[Callable[P, APIRequest]], Callable[P, APIRequest]]:
-    def decorator(func: Callable[P, APIRequest]) -> Callable[P, APIRequest]:
-        sig = _check_param(func, field, 'require_field')
-
+def require_field(field: str) -> Callable[[EndpointBuilder], EndpointBuilder]:
+    def decorator(func: EndpointBuilder) -> EndpointBuilder:
         @functools.wraps(func)
-        def wrapper(*args: P.args, **kwargs: P.kwargs) -> APIRequest:
-            bound = sig.bind(*args, **kwargs)
-            bound.apply_defaults()
-            val = bound.arguments.get(field)
+        def wrapper(data: Mapping[str, Any]) -> APIRequest:
+            if not isinstance(data, Mapping):
+                raise TypeError(f"Expected a mapping for endpoint data, not {type(data).__name__}.")
+            val = data[field]
             if val is None:
                 raise ValueError(f"Required parameter '{field}' must not be None.")
-            result = func(*args, **kwargs)
+            result = func(data)
             return _merge_payload(result, {field: serialize_value(val)})
 
         return wrapper
@@ -139,17 +122,13 @@ def require_field(field: str) -> Callable[[Callable[P, APIRequest]], Callable[P,
     return decorator
 
 
-def optional_field(field: str, default: Any = None) -> Callable[[Callable[P, APIRequest]], Callable[P, APIRequest]]:
-    def decorator(func: Callable[P, APIRequest]) -> Callable[P, APIRequest]:
-        sig = _check_param(func, field, 'optional_field')
-
+def optional_field(field: str, default: Any = None) -> Callable[[EndpointBuilder], EndpointBuilder]:
+    def decorator(func: EndpointBuilder) -> EndpointBuilder:
         @functools.wraps(func)
-        def wrapper(*args: P.args, **kwargs: P.kwargs) -> APIRequest:
-            bound = sig.bind(*args, **kwargs)
-            bound.apply_defaults()
-            val = bound.arguments.get(field)
+        def wrapper(data: Mapping[str, Any]) -> APIRequest:
+            val = data.get(field)
             resolved = default if val is None else val
-            result = func(*args, **kwargs)
+            result = func(data)
             if resolved is None:
                 return result
             return _merge_payload(result, {field: serialize_value(resolved)})
