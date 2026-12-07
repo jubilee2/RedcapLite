@@ -1,5 +1,5 @@
 from .schemas import get_empty_csv_columns
-from .utils import APIRequest, json_data_formatter, field_to_index, optional_field, require_field
+from .utils import APIRequest, data_formatter, field_to_index, optional_field, require_field
 
 
 @optional_field('format', 'json')
@@ -10,7 +10,7 @@ def get_dags(data):
     return APIRequest(new_data, data.get('format') or 'json', get_empty_csv_columns('get_dags'))
 
 
-@json_data_formatter
+@data_formatter
 def import_dags(data):
     new_data = {
         'content': 'dag',

@@ -57,8 +57,6 @@ def data_formatter(func: EndpointBuilder) -> EndpointBuilder:
     return wrapper
 
 
-json_data_formatter = data_formatter
-
 
 def _extract_indexed_entries(field: str, items: Any, *, required: bool) -> Dict[str, str]:
     if items is None:

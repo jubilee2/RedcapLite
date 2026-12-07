@@ -1,7 +1,7 @@
-from .utils import APIRequest, json_data_formatter, field_to_index, optional_field
+from .utils import APIRequest, data_formatter, field_to_index, optional_field
 
 
-@json_data_formatter
+@data_formatter
 @optional_field('odm')
 def create_project(data):
     new_data = {
@@ -10,7 +10,7 @@ def create_project(data):
     return APIRequest(new_data, 'text')
 
 
-@json_data_formatter
+@data_formatter
 def import_project_settings(data):
     new_data = {
         'content': 'project_settings',
