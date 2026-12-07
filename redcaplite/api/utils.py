@@ -6,7 +6,7 @@ from datetime import date, datetime
 import functools
 import inspect
 import json
-from typing import Any, Callable, Dict, Literal, Optional, ParamSpec, Tuple, TypeVar, overload
+from typing import Any, Callable, Dict, Literal, Optional, ParamSpec, Tuple
 import pandas as pd
 
 ResponseType = Literal['json', 'csv', 'text', 'count', 'ids', 'empty', 'bytes', 'background']
@@ -14,7 +14,6 @@ ExportFormat = Literal['json', 'csv']
 ImportFormat = Literal['json', 'csv']
 
 P = ParamSpec('P')
-R = TypeVar('R', 'APIRequest', Dict[str, Any])
 
 
 @dataclass(frozen=True)
@@ -49,27 +48,14 @@ def serialize_data(
     return data, default_format
 
 
-@overload
-def _merge_payload(result: APIRequest, extra: Mapping[str, Any]) -> APIRequest: ...
-
-
-@overload
-def _merge_payload(result: Dict[str, Any], extra: Mapping[str, Any]) -> Dict[str, Any]: ...
-
-
-def _merge_payload(
-    result: APIRequest | Dict[str, Any],
-    extra: Mapping[str, Any],
-) -> APIRequest | Dict[str, Any]:
+def _merge_payload(result: APIRequest, extra: Mapping[str, Any]) -> APIRequest:
     if not extra:
         return result
-    if isinstance(result, APIRequest):
-        return APIRequest(
-            payload={**result.payload, **extra},
-            response_type=result.response_type,
-            empty_columns=result.empty_columns,
-        )
-    return {**result, **extra}
+    return APIRequest(
+        payload={**result.payload, **extra},
+        response_type=result.response_type,
+        empty_columns=result.empty_columns,
+    )
 
 
 def _check_param(func: Callable[..., Any], field: str, decorator_name: str) -> inspect.Signature:
@@ -79,17 +65,16 @@ def _check_param(func: Callable[..., Any], field: str, decorator_name: str) -> i
     return sig
 
 
-def data_formatter(func: Callable[P, R]) -> Callable[P, R]:
+def data_formatter(func: Callable[P, APIRequest]) -> Callable[P, APIRequest]:
     sig = _check_param(func, 'data', 'data_formatter')
 
     @functools.wraps(func)
-    def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
+    def wrapper(*args: P.args, **kwargs: P.kwargs) -> APIRequest:
         bound = sig.bind(*args, **kwargs)
         bound.apply_defaults()
         result = func(*args, **kwargs)
-        base_payload = result.payload if isinstance(result, APIRequest) else result
         fmt_arg = bound.arguments.get('format')
-        default_fmt = fmt_arg if fmt_arg is not None else base_payload.get('format', 'json')
+        default_fmt = fmt_arg if fmt_arg is not None else result.payload.get('format', 'json')
         serialized, resolved_fmt = serialize_data(
             bound.arguments.get('data'),
             default_format=default_fmt,
@@ -118,12 +103,12 @@ def _extract_indexed_entries(field: str, items: Any, *, required: bool) -> Dict[
     return {f"{field}[{index}]": str(item) for index, item in enumerate(item_list)}
 
 
-def field_to_index(field: str, required: bool = False) -> Callable[[Callable[P, R]], Callable[P, R]]:
-    def decorator(func: Callable[P, R]) -> Callable[P, R]:
+def field_to_index(field: str, required: bool = False) -> Callable[[Callable[P, APIRequest]], Callable[P, APIRequest]]:
+    def decorator(func: Callable[P, APIRequest]) -> Callable[P, APIRequest]:
         sig = _check_param(func, field, 'field_to_index')
 
         @functools.wraps(func)
-        def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
+        def wrapper(*args: P.args, **kwargs: P.kwargs) -> APIRequest:
             bound = sig.bind(*args, **kwargs)
             bound.apply_defaults()
             indexed = _extract_indexed_entries(field, bound.arguments.get(field), required=required)
@@ -135,12 +120,12 @@ def field_to_index(field: str, required: bool = False) -> Callable[[Callable[P, 
     return decorator
 
 
-def require_field(field: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
-    def decorator(func: Callable[P, R]) -> Callable[P, R]:
+def require_field(field: str) -> Callable[[Callable[P, APIRequest]], Callable[P, APIRequest]]:
+    def decorator(func: Callable[P, APIRequest]) -> Callable[P, APIRequest]:
         sig = _check_param(func, field, 'require_field')
 
         @functools.wraps(func)
-        def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
+        def wrapper(*args: P.args, **kwargs: P.kwargs) -> APIRequest:
             bound = sig.bind(*args, **kwargs)
             bound.apply_defaults()
             val = bound.arguments.get(field)
@@ -154,12 +139,12 @@ def require_field(field: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
     return decorator
 
 
-def optional_field(field: str, default: Any = None) -> Callable[[Callable[P, R]], Callable[P, R]]:
-    def decorator(func: Callable[P, R]) -> Callable[P, R]:
+def optional_field(field: str, default: Any = None) -> Callable[[Callable[P, APIRequest]], Callable[P, APIRequest]]:
+    def decorator(func: Callable[P, APIRequest]) -> Callable[P, APIRequest]:
         sig = _check_param(func, field, 'optional_field')
 
         @functools.wraps(func)
-        def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
+        def wrapper(*args: P.args, **kwargs: P.kwargs) -> APIRequest:
             bound = sig.bind(*args, **kwargs)
             bound.apply_defaults()
             val = bound.arguments.get(field)

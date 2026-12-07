@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 import os
-from typing import Any, Dict, Mapping, Optional, Sequence, Tuple, Union
+from typing import Any, Dict, Mapping, Optional, Tuple, Union
 
 import requests
 
@@ -30,33 +30,21 @@ class Client:
 
     def post(
         self,
-        request: Union[APIRequest, Mapping[str, Any]],
+        request: APIRequest,
         *,
         file_path: Optional[Union[str, os.PathLike[str]]] = None,
         pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None,
         output_file: Optional[Union[str, os.PathLike[str]]] = None,
-        response_type: Optional[ResponseType] = None,
-        empty_columns: Optional[Sequence[str]] = None,
     ) -> Any:
         """Execute a REDCap API POST request, optionally saving raw output, and parse the response."""
-        if isinstance(request, APIRequest):
-            raw_payload: Mapping[str, Any] = request.payload
-            explicit_type = response_type if response_type is not None else request.response_type
-            resolved_empty_cols: Sequence[str] = (
-                empty_columns if empty_columns is not None else request.empty_columns
-            )
+        resolved_type: ResponseType
+        if request.response_type is not None:
+            resolved_type = request.response_type
         else:
-            raw_payload = request
-            explicit_type = response_type
-            resolved_empty_cols = empty_columns if empty_columns is not None else ()
-
-        if explicit_type is not None:
-            resolved_type: ResponseType = explicit_type
-        else:
-            fmt = raw_payload.get("format")
+            fmt = request.payload.get("format")
             resolved_type = "json" if fmt == "json" else ("csv" if fmt == "csv" else "text")
 
-        payload: Dict[str, Any] = dict(raw_payload)
+        payload: Dict[str, Any] = dict(request.payload)
         payload["token"] = self.token
         payload.setdefault("returnFormat", "json")
 
@@ -74,7 +62,7 @@ class Client:
             response,
             resolved_type,
             pd_read_csv_kwargs=pd_read_csv_kwargs,
-            empty_columns=resolved_empty_cols,
+            empty_columns=request.empty_columns,
         )
 
     def _send(

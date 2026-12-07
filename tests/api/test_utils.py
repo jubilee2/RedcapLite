@@ -59,10 +59,10 @@ def test_upgraded_decorators_preserve_signature_and_types():
     }
 
     @field_to_index('arms')
-    def plain_dict_endpoint(arms=None):
-        return {'content': 'arm'}
+    def arms_endpoint(arms=None) -> APIRequest:
+        return APIRequest({'content': 'arm'})
 
-    assert plain_dict_endpoint([1, 2]) == {'content': 'arm', 'arms[0]': '1', 'arms[1]': '2'}
+    assert arms_endpoint([1, 2]).payload == {'content': 'arm', 'arms[0]': '1', 'arms[1]': '2'}
 
 
 def test_decorators_validation_errors():
@@ -85,8 +85,8 @@ def test_decorators_validation_errors():
         req_record(None)
     with pytest.raises(ValueError, match="target parameter not found"):
         @field_to_index('missing')
-        def _bad(arms=None):
-            return {'content': 'arm'}
+        def _bad(arms=None) -> APIRequest:
+            return APIRequest({'content': 'arm'})
 
 
 def test_empty_csv_schemas():
