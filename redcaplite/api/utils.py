@@ -13,20 +13,15 @@ ExportFormat = Literal['json', 'csv']
 ImportFormat = Literal['json', 'csv']
 
 
-@dataclass(frozen=True)
+@dataclass
 class APIRequest:
     payload: Dict[str, Any]
     response_type: ResponseType
     empty_columns: Tuple[str, ...] = ()
 
     def merge_payload(self, extra: Mapping[str, Any]) -> APIRequest:
-        if not extra:
-            return self
-        return APIRequest(
-            payload={**self.payload, **extra},
-            response_type=self.response_type,
-            empty_columns=self.empty_columns,
-        )
+        self.payload.update(extra)
+        return self
 
 
 EndpointBuilder = Callable[[Mapping[str, Any]], APIRequest]
