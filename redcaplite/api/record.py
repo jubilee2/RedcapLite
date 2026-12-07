@@ -90,7 +90,7 @@ def rename_record(data):
     return APIRequest(new_data, 'empty')
 
 
-def generate_next_record_name(data=None):
+def generate_next_record_name(data):
     new_data = {
         'content': 'generateNextRecordName',
     }

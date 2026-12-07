@@ -737,7 +737,7 @@ class RedcapClient(Client):
         Returns:
             The response from the API containing the next record name.
         """
-        return self.post(api.generate_next_record_name(), output_file=output_file)
+        return self.post(api.generate_next_record_name({}), output_file=output_file)
 
     # repeating_forms_events
     def get_repeating_forms_events(self, format: ExportFormat = "json", pd_read_csv_kwargs: Optional[Mapping[str, Any]] = None, output_file: Optional[PathLike] = None) -> Union[List[Dict[str, Any]], pd.DataFrame]:
@@ -805,7 +805,7 @@ class RedcapClient(Client):
         Returns:
             str: The version number of the REDCap instance.
         """
-        return self.post(api.get_version(), output_file=output_file)
+        return self.post(api.get_version({}), output_file=output_file)
 
     # survey
     def get_survey_link(
