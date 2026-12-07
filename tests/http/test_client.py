@@ -1,86 +1,82 @@
-import os
-from unittest.mock import Mock, patch, mock_open
-from redcaplite.http import Client
+from pathlib import Path
+from unittest.mock import Mock, mock_open, patch
+import pandas as pd
+
+from redcaplite.http import APIRequest, Client
+
+
+def _mock_ok_response(text: str = '{"ok": true}', content: bytes | None = None, json_val=None):
+    resp = Mock()
+    resp.status_code = 200
+    resp.text = text
+    resp.content = content if content is not None else text.encode("utf-8")
+    resp.headers = {"content-type": 'application/octet-stream; name="sample.bin"'}
+    resp.json.return_value = {"ok": True} if json_val is None else json_val
+    return resp
 
 
 def test_client_init():
-    """Test Client initialization"""
-    client = Client('https://example.com', 'token')
-    assert client.url == 'https://example.com'
-    assert client.token == 'token'
+    client = Client("https://example.com/api/", "secret-token", timeout=15.0)
+    assert client.url == "https://example.com/api/"
+    assert client.token == "secret-token"
+    assert client.timeout == 15.0
 
 
-def test_client_post_json():
-    """Test Client post method with JSON format"""
-    client = Client('https://example.com', 'token')
-    mock_response = Mock()
-    with patch.object(client, '_Client__json_api', return_value=mock_response):
-        response = client.post({'format': 'json'})
-        assert response == mock_response
+def test_client_post_does_not_mutate_caller_dict_or_print_stdout(capsys):
+    client = Client("https://example.com/api/", "secret-token")
+
+    caller_payload = {"content": "project", "format": "json"}
+    with patch("requests.post", return_value=_mock_ok_response(text='{"project_id": 1}', json_val={"project_id": 1})) as mock_post:
+        result = client.post(APIRequest(caller_payload, 'json'))
+
+    assert result == {"project_id": 1}
+    assert "token" not in caller_payload
+    assert "returnFormat" not in caller_payload
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == ""
+
+    mock_post.assert_called_once_with(
+        "https://example.com/api/",
+        data={
+            "content": "project",
+            "format": "json",
+            "token": "secret-token",
+            "returnFormat": "json",
+        },
+        timeout=60.0,
+        verify=True,
+    )
 
 
-def test_client_post_csv():
-    """Test Client post method with CSV format"""
-    client = Client('https://example.com', 'token')
-    mock_response = Mock()
-    with patch.object(client, '_Client__csv_api', return_value=mock_response) as mock_csv_api:
-        response = client.post({'format': 'csv'})
-        assert response == mock_response
-        mock_csv_api.assert_called_once_with(
-            {'format': 'csv'}, pd_read_csv_kwargs={})
+def test_client_post_apirequest_csv_with_empty_columns_and_output_file(tmp_path: Path):
+    client = Client("https://example.com/api/", "token")
 
-    with patch.object(client, '_Client__csv_api', return_value=mock_response) as mock_csv_api:
-        response = client.post(
-            {'format': 'csv'}, pd_read_csv_kwargs={"foo": []})
-        assert response == mock_response
-        mock_csv_api.assert_called_once_with(
-            {'format': 'csv'}, pd_read_csv_kwargs={"foo": []})
+    req = APIRequest(
+        payload={"content": "arm", "format": "csv"},
+        response_type="csv",
+        empty_columns=("arm_num", "name"),
+    )
+    out_path = tmp_path / "arms.csv"
+    with patch("requests.post", return_value=_mock_ok_response(text="")):
+        df = client.post(req, output_file=out_path)
 
-
-def test_client_post_default_format():
-    """Test Client post method with default format"""
-    client = Client('https://example.com', 'token')
-    mock_response = Mock()
-    with patch.object(client, 'text_api', return_value=mock_response):
-        response = client.post({})
-        assert response == mock_response
+    assert isinstance(df, pd.DataFrame)
+    assert list(df.columns) == ["arm_num", "name"]
+    assert out_path.read_text(encoding="utf-8") == ""
 
 
-def test_client__post():
-    """Test Client _post method"""
-    client = Client('https://example.com', 'token')
-    mock_response = Mock()
-    mock_response.status_code = 200
-    with patch('requests.post', return_value=mock_response) as mock_post:
-        response = client._Client__post({})
-        assert response == mock_response
-        mock_post.assert_called_once_with(
-            'https://example.com', data={'token': 'token', 'returnFormat': 'json'}, files=None)
+def test_client_post_file_upload():
+    client = Client("https://example.com/api/", "token")
 
+    req = APIRequest(
+        payload={"content": "file", "action": "import", "record": "1", "field": "doc"},
+        response_type="empty",
+    )
+    fake_file = mock_open(read_data=b"file-bytes")
+    with patch("builtins.open", fake_file), patch("requests.post", return_value=_mock_ok_response(text="")) as mock_post:
+        res = client.post(req, file_path="upload.pdf")
 
-def test_client_file_download_api():
-    """Test Client file_download_api method"""
-    client = Client('https://example.com', 'token')
-    mock_response = Mock()
-    mock_response.status_code = 200
-    mock_response.content = b'test content'  # Specify the content attribute
-    file_path = 'download.raw'
-    with patch.object(client, '_Client__post', return_value=mock_response):
-        response = client.file_download_api({})
-        assert response == mock_response
-
-    assert os.path.exists(file_path)
-    with open(file_path, 'rb') as f:
-        assert f.read() == mock_response.content
-    os.remove(file_path)
-
-
-def test_client_file_upload_api():
-    """Test Client file_upload_api method"""
-    client = Client('https://example.com', 'token')
-    mock_response = Mock()
-    with patch('builtins.open', new=mock_open(read_data=b'test content')) as mock_file:
-        with patch.object(client, '_Client__post', return_value=mock_response):
-            response = client.file_upload_api('file.txt', {})
-            assert response == mock_response
-            mock_file.assert_called_once_with('file.txt', 'rb')
+    assert res is None
+    fake_file.assert_called_once_with("upload.pdf", "rb")
+    assert mock_post.call_args.kwargs["files"] == {"file": fake_file.return_value}
