@@ -3,7 +3,6 @@ from __future__ import annotations
 from typing import Any, Literal, Optional
 from .utils import APIRequest, ResponseType, data_formatter, field_to_index, optional_field, require_field
 
-RecordType = Literal['flat', 'eav']
 ReturnContent = Literal['count', 'ids', 'auto_ids', 'nothing']
 
 
@@ -37,7 +36,7 @@ def export_records(data):
     new_data = {
         'content': 'record',
         'action': 'export',
-        'type': data.get('type') or 'flat',
+        'type': 'flat',
     }
     return APIRequest(new_data, data.get('format') or 'csv')
 
@@ -54,7 +53,7 @@ def import_records(data):
     new_data: dict[str, Any] = {
         'content': 'record',
         'action': 'import',
-        'type': data.get('type') or 'flat',
+        'type': 'flat',
     }
     if bg_flag is not None:
         new_data['backgroundProcess'] = bg_flag

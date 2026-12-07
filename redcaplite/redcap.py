@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from redcaplite import api
-from .api.record import RecordType, ReturnContent
+from .api.record import ReturnContent
 from .api.utils import ExportFormat, ImportFormat
 from .http import Client
 from .http.client import TimeoutType
@@ -605,7 +605,6 @@ class RedcapClient(Client):
     def export_records(
         self,
         format: ExportFormat = "csv",
-        type: RecordType = "flat",
         records: Optional[Iterable[str | int]] = None,
         fields: Optional[Iterable[str]] = None,
         forms: Optional[Iterable[str]] = None,
@@ -651,7 +650,7 @@ class RedcapClient(Client):
         """
         read_csv_kwargs = _merge_csv_kwargs(pd_read_csv_kwargs, csv_delimiter=csvDelimiter, decimal_character=decimalCharacter)
         return self.post(
-            api.export_records({"format": format, "type": type, "records": records, "fields": fields, "forms": forms, "events": events, "rawOrLabel": rawOrLabel, "rawOrLabelHeaders": rawOrLabelHeaders, "exportCheckboxLabel": exportCheckboxLabel, "exportSurveyFields": exportSurveyFields, "exportDataAccessGroups": exportDataAccessGroups, "filterLogic": filterLogic, "dateRangeBegin": dateRangeBegin, "dateRangeEnd": dateRangeEnd, "csvDelimiter": csvDelimiter, "decimalCharacter": decimalCharacter, "exportBlankForGrayFormStatus": exportBlankForGrayFormStatus}),
+            api.export_records({"format": format, "records": records, "fields": fields, "forms": forms, "events": events, "rawOrLabel": rawOrLabel, "rawOrLabelHeaders": rawOrLabelHeaders, "exportCheckboxLabel": exportCheckboxLabel, "exportSurveyFields": exportSurveyFields, "exportDataAccessGroups": exportDataAccessGroups, "filterLogic": filterLogic, "dateRangeBegin": dateRangeBegin, "dateRangeEnd": dateRangeEnd, "csvDelimiter": csvDelimiter, "decimalCharacter": decimalCharacter, "exportBlankForGrayFormStatus": exportBlankForGrayFormStatus}),
             pd_read_csv_kwargs=read_csv_kwargs,
             output_file=output_file,
         )
@@ -660,7 +659,6 @@ class RedcapClient(Client):
         self,
         data: ProjectDataType,
         format: ImportFormat = "csv",
-        type: RecordType = "flat",
         returnContent: ReturnContent = "ids",
         overwriteBehavior: Literal["normal", "overwrite"] = "normal",
         forceAutoNumber: bool = False,
@@ -684,7 +682,7 @@ class RedcapClient(Client):
         Returns:
             The response from the API after importing the records.
         """
-        return self.post(api.import_records({"data": data, "format": format, "type": type, "returnContent": returnContent, "overwriteBehavior": overwriteBehavior, "forceAutoNumber": forceAutoNumber, "backgroundProcess": backgroundProcess, "dateFormat": dateFormat, "csvDelimiter": csvDelimiter}))
+        return self.post(api.import_records({"data": data, "format": format, "returnContent": returnContent, "overwriteBehavior": overwriteBehavior, "forceAutoNumber": forceAutoNumber, "backgroundProcess": backgroundProcess, "dateFormat": dateFormat, "csvDelimiter": csvDelimiter}))
 
     def delete_records(
         self,
