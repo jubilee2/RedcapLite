@@ -6,7 +6,8 @@ The format is based on Keep a Changelog, with entries listed in reverse chronolo
 
 ## [Unreleased]
 
-- No changes yet.
+### Added
+- Added optional `cli` extra (`pip install "redcaplite[cli]"`) with `redcaplite.config` (`ProfileStore`, `get_config_dir`) and `redcaplite.auth` (`TokenStore`, keyring + `0o600` JSON fallback) as the foundation for v3.1 CLI support.
 
 ## [3.0.0]
 
