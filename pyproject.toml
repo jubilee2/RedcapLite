@@ -20,6 +20,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+cli = [
+    "keyring",
+    "pyyaml",
+]
 dev = [
     "pytest",
     "pytest-mock",
