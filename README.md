@@ -208,6 +208,16 @@ This feature is particularly useful for maintaining data consistency, especially
 
 We hope this new feature helps you to work more efficiently and effectively with your REDCap data!
 
+## Upgrading to v3.0
+
+- **v2.x users:** **Do not upgrade to v3.0** if you use the v2 CLI (`redcaplite` command). `v3.0` focuses on the lightweight Python SDK; CLI support is deferred to `v4.0`.
+- **v1.x users:** Pay attention to the `output_file` change on file-download methods (`get_file()`, `export_pdf()`, `export_file_repository()`):
+  - The `file_dictionary` parameter has been replaced by `output_file`.
+  - These methods now return raw `bytes` in memory and only write to disk when `output_file` is passed.
+  - Count-returning `import_*` / `delete_*` methods now consistently return `int`, and Python `>=3.10` is required.
+
+For full release notes, see [CHANGELOG.md](CHANGELOG.md).
+
 ## Contributing
 
 Contributions to `redcaplite` are welcome! If you would like to contribute, please fork the repository, make your changes, and submit a pull request.
